@@ -34,7 +34,7 @@ const L = {
     egBack: 'فاتورة مصر', egTry: 'جرّب العينة هنا', egTry2: 'الفاحص محمّل بالعينة المكسورة، عدّل الـ JSON وأعد الفحص:', egDownload: 'نزّل عينة تعيد هذا الخطأ', egPath: 'الحقل',
     privacy: 'الفحص يتم بالكامل داخل المتصفح. الملف لا يُرفع ولا يخرج من جهازك.',
     disclaimer: 'غير تابع لهيئة الزكاة والضريبة والجمارك، وليس حلاً معتمداً. الفحص بأفضل جهد وفق قواعد الـ SDK المنشورة (الإصدار ' + data.specVersion + ') ولا يضمن قبول الهيئة للفاتورة.',
-    run: 'افحص', clear: 'مسح', file: 'أو اختر ملف XML', samples: 'جرّب عينة', official: 'النص الرسمي من الهيئة (بالإنجليزية)', meaning: 'ما معنى الخطأ', fix: 'كيف تصلحه', before: 'قبل', after: 'بعد', note: 'ملاحظة: ما ينفذه الـ SDK فعلياً', cond: 'الشرط الذي ينفذه الـ SDK (تفشل القاعدة عندما يكون صحيحاً)', sample: 'نزّل عينة تعيد هذا الخطأ', try: 'جرّب العينة هنا', err: 'خطأ يرفض الفاتورة', warn: 'تحذير تُقبل معه الفاتورة', try2: 'الفحص جاهز بالعينة المكسورة، عدّل الـ XML وأعد الفحص:',
+    run: 'افحص', clear: 'مسح', file: 'أو اختر ملف XML', samples: 'جرّب عينة', official: 'النص الرسمي من الهيئة (بالإنجليزية)', meaning: 'ما معنى الخطأ', fix: 'كيف تصلحه', before: 'قبل', after: 'بعد', note: 'ملاحظة: ما ينفذه الـ SDK فعلياً', cond: 'الشرط الذي ينفذه الـ SDK (تفشل القاعدة عندما يكون صحيحاً)', sample: 'نزّل عينة تعيد هذا الخطأ', try: 'جرّب العينة هنا', err: 'خطأ يرفض الفاتورة', warn: 'تحذير تُقبل معه الفاتورة', errS: 'خطأ', warnS: 'تحذير', try2: 'الفحص جاهز بالعينة المكسورة، عدّل الـ XML وأعد الفحص:',
     ttl: (r) => `${r.id}: ${r.ar.title}، الحل خطوة بخطوة`,
   },
   en: {
@@ -47,7 +47,7 @@ const L = {
     egBack: 'Egypt e-invoicing', egTry: 'Try the sample here', egTry2: 'The validator is loaded with the broken sample. Edit the JSON and run it again:', egDownload: 'Download a sample that reproduces it', egPath: 'Field',
     privacy: 'Runs entirely in your browser. Your file is never uploaded.',
     disclaimer: 'Not affiliated with ZATCA and not a certified solution. Best-effort check against the published SDK rules (version ' + data.specVersion + '). It does not guarantee ZATCA will accept an invoice.',
-    run: 'Validate', clear: 'Clear', file: 'or choose an XML file', samples: 'Try a sample', official: 'Official text from ZATCA', meaning: 'What it means', fix: 'How to fix it', before: 'Before', after: 'After', note: 'What the SDK actually executes', cond: 'Condition the SDK executes (the rule fails when this is true)', sample: 'Download a sample that reproduces it', try: 'Try the sample here', err: 'Error, the invoice is rejected', warn: 'Warning, the invoice is still accepted', try2: 'The validator is loaded with the broken sample. Edit the XML and run it again:',
+    run: 'Validate', clear: 'Clear', file: 'or choose an XML file', samples: 'Try a sample', official: 'Official text from ZATCA', meaning: 'What it means', fix: 'How to fix it', before: 'Before', after: 'After', note: 'What the SDK actually executes', cond: 'Condition the SDK executes (the rule fails when this is true)', sample: 'Download a sample that reproduces it', try: 'Try the sample here', err: 'Error, the invoice is rejected', warn: 'Warning, the invoice is still accepted', errS: 'Error', warnS: 'Warning', try2: 'The validator is loaded with the broken sample. Edit the XML and run it again:',
     ttl: (r) => `${r.id}: ${r.en.title}. How to fix it`,
   },
 };
@@ -64,10 +64,13 @@ function layout(lang, { title, desc, path, altPath, body, jsonld = [] }) {
 <link rel="canonical" href="${canon}">
 <link rel="alternate" hreflang="${lang}" href="${canon}"><link rel="alternate" hreflang="${o}" href="${ORIGIN + BASE + altPath}"><link rel="alternate" hreflang="x-default" href="${ORIGIN + BASE + (lang === 'ar' ? path : altPath)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#0a0b0d">
 <link rel="stylesheet" href="${BASE}assets/style.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head><body>
-<header><a class="brand" href="${BASE}${loc[lang].home}">🩺 ${t.name}</a>
+<header><a class="brand" href="${BASE}${loc[lang].home}">${t.name}</a>
 <nav><a href="${BASE}${loc[lang].check}">${t.check}</a><a href="${BASE}${loc[lang].list}">${t.errors}</a><a href="${BASE}${loc[lang].guideIndex}">${t.guide}</a><a href="${BASE}${loc[lang].egypt}">${t.egypt}</a><a href="${REPO}">${t.github}</a><a href="${BASE}${altPath}" hreflang="${o}">${t.other}</a></nav></header>
 <main>${body}</main>
 <footer><p>${t.disclaimer}</p><p>MIT · <a href="${REPO}">GitHub</a></p></footer>
@@ -75,7 +78,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 }
 
 const island = (lang, preload) => `<div id="validator" data-lang="${lang}" data-base="${BASE}">
-<p class="privacy">🔒 ${L[lang].privacy}</p>
+<p class="privacy">${L[lang].privacy}</p>
 <textarea spellcheck="false" placeholder="&lt;Invoice xmlns=&quot;urn:oasis:names:specification:ubl:schema:xsd:Invoice-2&quot; ...&gt;"></textarea>
 <div class="row"><button class="run">${L[lang].run}</button><button class="ghost clear">${L[lang].clear}</button><label class="btn ghost">${L[lang].file}<input type="file" accept=".xml,text/xml" hidden></label>
 <span class="muted">${L[lang].samples}:</span><button class="ghost" data-sample="simplified-invoice">simplified</button><button class="ghost" data-sample="standard-invoice">standard</button></div>
@@ -85,7 +88,7 @@ ${preload ? `<script type="text/plain" id="preload-sample">\n${preload.replace(/
 
 
 const etaIsland = (lang, preload) => `<div id="validator-eta" data-lang="${lang}" data-base="${BASE}">
-<p class="privacy">🔒 ${L[lang].egPrivacy}</p>
+<p class="privacy">${L[lang].egPrivacy}</p>
 <textarea spellcheck="false" placeholder='{ "issuer": { "type": "B", ... }, "invoiceLines": [ ... ] }'></textarea>
 <div class="row"><button class="run">${L[lang].egRun}</button><button class="ghost clear">${L[lang].egClear}</button><label class="btn ghost">${L[lang].egFile}<input type="file" accept=".json,application/json" hidden></label>
 <span class="muted">${L[lang].samples}:</span><button class="ghost" data-eta-sample="ETA-019">ETA-019</button><button class="ghost" data-eta-sample="ETA-021">ETA-021</button></div>
@@ -93,9 +96,9 @@ const etaIsland = (lang, preload) => `<div id="validator-eta" data-lang="${lang}
 ${preload ? `<script type="text/plain" id="preload-eta-sample">\n${preload.replace(/<\/script/gi, "<\\/script")}</script>` : ''}
 <script src="${BASE}assets/validator-eta.js" defer></script>`;
 
-const etaTable = (lang) => `<table><tbody>${etaRules.map((r) => `<tr><td><a href="${BASE}${loc[lang].egRule(r.code)}"><code>${r.code}</code></a></td><td>${esc(r[lang][0])}</td><td class="muted">${r.sev === 'warning' ? L[lang].warn : L[lang].err}</td></tr>`).join('')}</tbody></table>`;
+const etaTable = (lang) => `<table><tbody>${etaRules.map((r) => `<tr><td><a href="${BASE}${loc[lang].egRule(r.code)}"><code>${r.code}</code></a></td><td>${esc(r[lang][0])}</td><td><span class="badge ${r.sev === 'warning' ? 'warning' : 'error'}">${r.sev === 'warning' ? L[lang].warnS : L[lang].errS}</span></td></tr>`).join('')}</tbody></table>`;
 
-const table = (lang) => `<table><tbody>${rules.map((r) => `<tr><td><a href="${BASE}${loc[lang].rule(r.id)}"><code>${r.id}</code></a></td><td>${esc(r[lang].title)}</td><td class="muted">${r.severity === 'error' ? L[lang].err : L[lang].warn}</td></tr>`).join('')}</tbody></table>`;
+const table = (lang) => `<table><tbody>${rules.map((r) => `<tr><td><a href="${BASE}${loc[lang].rule(r.id)}"><code>${r.id}</code></a></td><td>${esc(r[lang].title)}</td><td><span class="badge ${r.severity}">${r.severity === 'error' ? L[lang].errS : L[lang].warnS}</span></td></tr>`).join('')}</tbody></table>`;
 
 for (const lang of ['ar', 'en']) {
   const t = L[lang], isAr = lang === 'ar';
@@ -103,7 +106,7 @@ for (const lang of ['ar', 'en']) {
   w(lang === 'ar' ? 'index.html' : 'en/index.html', layout(lang, {
     title: `${t.name}: ${t.tagline}`, desc: isAr ? 'الصق XML الفاتورة واعرف أي قاعدة من قواعد هيئة الزكاة كسرتها وكيف تصلحها. مجاني، بالعربي والإنجليزي، بدون رفع ملفات.' : 'Paste an invoice XML and get the exact ZATCA rule that failed, why, and the fix. Free, Arabic and English, no upload.',
     path: loc[lang].home, altPath: loc[lang === 'ar' ? 'en' : 'ar'].home,
-    body: `<h1>${t.tagline}</h1><p class="lead">${isAr ? 'الصق الـ XML هنا واعرف بالظبط أي قاعدة كسرتها وإزاي تصلحها، بالعربي والإنجليزي، من غير تسجيل.' : 'Paste the XML. Get the rule, what it means and the fix, in Arabic and English. No signup.'}</p>${island(lang)}
+    body: `<p class="eyebrow">ZATCA SDK ${data.specVersion} · ETA Invoice 1.0</p><h1>${t.tagline}</h1><p class="lead">${isAr ? 'الصق الـ XML هنا واعرف بالظبط أي قاعدة كسرتها وإزاي تصلحها، بالعربي والإنجليزي، من غير تسجيل.' : 'Paste the XML. Get the rule, what it means and the fix, in Arabic and English. No signup.'}</p>${island(lang)}
 <h2>${isAr ? 'الأكواد الموثقة' : 'Documented rules'}</h2>${table(lang)}
 <h2>${isAr ? 'شروح' : 'Guides'}</h2>${isAr ? '<ul><li><a href="' + BASE + 'dalil/marhalatan/">المرحلتان: الإصدار والربط، والخلاص والإبلاغ</a></li><li><a href="' + BASE + 'dalil/asbab-alrafd/">أشهر أسباب الرفض وإزاي تصلحها</a></li><li><a href="' + BASE + 'dalil/hash-wa-qr/">الهاش والـ QR والـ ICV</a></li></ul>' : '<ul><li><a href="' + BASE + 'en/guides/marhalatan/">The two phases: clearance and reporting</a></li><li><a href="' + BASE + 'en/guides/asbab-alrafd/">The most common rejection causes</a></li><li><a href="' + BASE + 'en/guides/hash-wa-qr/">The hash, the QR and the ICV</a></li></ul>'}
 <h2>${isAr ? 'مصر' : 'Egypt'}</h2><p>${isAr ? '<a href="' + BASE + 'masr/">فاحص فاتورة الهيئة المصرية للضرائب (ETA) — مستند الفاتورة الإصدار 1.0</a>' : '<a href="' + BASE + 'en/egypt/">Egypt ETA invoice validator — Invoice document version 1.0</a>'}</p>
@@ -149,7 +152,7 @@ npx fatoora-check chain ./invoices</code></pre>
     w(loc[lang].rule(r.id) + 'index.html', layout(lang, {
       title: t.ttl(r), desc: `${x.title}. ${x.fix}`.slice(0, 300), path: loc[lang].rule(r.id), altPath: loc[lang === 'ar' ? 'en' : 'ar'].rule(r.id),
       body: `<p class="muted"><a href="${BASE}${loc[lang].list}">← ${t.errors}</a></p>
-<h1><code dir="ltr">${r.id}</code> ${esc(x.title)}</h1>
+<p class="eyebrow"><code>${r.id}</code></p><h1>${esc(x.title)}</h1>
 <p><span class="badge ${r.severity}">${r.severity === 'error' ? t.err : t.warn}</span></p>
 <h2>${t.meaning}</h2><p>${esc(x.meaning)}</p>
 <h2>${t.fix}</h2><p>${esc(x.fix)}</p>
@@ -175,7 +178,7 @@ for (const lang of ['ar', 'en']) {
     title: `${t.egTitle} | ${t.name}`,
     desc: isAr ? 'فاحص فاتورة الهيئة المصرية للضرائب: الصق JSON الفاتورة واعرف القاعدة التي كسرتها وكيف تصلحها. مجاني وداخل المتصفح.' : 'Egypt ETA invoice validator: paste the invoice JSON, get the rule it breaks and the fix. Free, in your browser.',
     path: loc[lang].egypt, altPath: loc[lang === 'ar' ? 'en' : 'ar'].egypt,
-    body: `<h1>${t.egTitle}</h1><p class="lead">${t.egLead}</p>${etaIsland(lang)}
+    body: `<p class="eyebrow">ETA · Invoice v1.0 · JSON</p><h1>${t.egTitle}</h1><p class="lead">${t.egLead}</p>${etaIsland(lang)}
 <h2>${t.egRules}</h2>${etaTable(lang)}
 <p class="muted">${t.egDisclaimer} <a href="${ETA_DOC_URL}" dir="ltr">${t.egSource}</a></p>`,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: isAr ? 'فاحص فاتورة مصر' : 'Egypt ETA invoice validator', applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, inLanguage: lang }],
@@ -187,7 +190,7 @@ for (const lang of ['ar', 'en']) {
       title: `${r.code}: ${r[lang][0]} | ${t.name}`, desc: `${r[lang][0]}. ${r[lang][2]}`.slice(0, 300),
       path: loc[lang].egRule(r.code), altPath: loc[lang === 'ar' ? 'en' : 'ar'].egRule(r.code),
       body: `<p class="muted"><a href="${BASE}${loc[lang].egypt}">← ${t.egBack}</a></p>
-<h1><code dir="ltr">${r.code}</code> ${esc(r[lang][0])}</h1>
+<p class="eyebrow"><code>${r.code}</code></p><h1>${esc(r[lang][0])}</h1>
 <p><span class="badge ${r.sev === 'warning' ? 'warning' : 'error'}">${r.sev === 'warning' ? t.warn : t.err}</span></p>
 <h2>${t.meaning}</h2><p>${esc(r[lang][1])}</p>
 <h2>${t.fix}</h2><p>${esc(r[lang][2])}</p>
