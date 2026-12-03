@@ -1,0 +1,20 @@
+{
+  "name": "fatoora-doctor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free, open-source validator for ZATCA (Saudi) e-invoices. Arabic and English error pages, a CLI and an agent skill.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "extract": "python3 packages/rules-data/extract.py packages/rules-data/sdk-3.4.8/*.xsl > packages/rules-data/sdk-3.4.8-executed.json",
+    "rules": "node packages/rules-data/build.ts",
+    "samples": "node scripts/gen-samples.ts",
+    "test": "node --test tests/*.test.ts",
+    "build:cli": "node packages/cli/build.mjs",
+    "build:web": "node apps/web/build.mjs",
+    "build": "npm run build:cli && npm run build:web"
+  },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

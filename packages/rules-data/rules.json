@@ -1,0 +1,902 @@
+{
+  "specVersion": "3.4.8",
+  "generatedAt": "2026-12-03",
+  "siteUrl": "https://mostafa-refaat-design.github.io/fatoora-doctor/",
+  "totalRulesInSdk": 245,
+  "sources": [
+    {
+      "file": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "sha256": "3312e1938829b8972dacf19a3d933deeb97cb71c7e982c56a434b76cc0e5f0c4"
+    },
+    {
+      "file": "CEN-EN16931-UBL.xsl",
+      "sha256": "378a7a4d697aa96e05edb4649ab4536b33546b8e288453324a5668c3e15735b0"
+    }
+  ],
+  "rules": [
+    {
+      "id": "BR-KSA-03",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The invoice must contain a unique identifier (\"UUID\") (KSA-1) given by the unit that issued the document (unique message identifier for interchange process). This value must contain only letters, digits, and dashes.",
+      "failsWhen": "not(exists(cbc:UUID) and (cbc:UUID) != '' and matches(cbc:UUID, '^[\\w.-]+'))",
+      "assertTest": "exists(cbc:UUID) and (cbc:UUID) != '' and matches(cbc:UUID, '^[\\w.-]+')",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-03.xml",
+      "en": {
+        "title": "Invoice UUID is missing or invalid",
+        "meaning": "The invoice has no cbc:UUID, it is empty, or it starts with a character that is not a letter, digit, dot or dash.",
+        "fix": "Add a unique cbc:UUID at the top level of the invoice. A random UUID v4 such as 8e6000cf-1a98-4174-b3e7-b5d5954bc10d works. Generate a new one for every invoice.",
+        "executed": "The published text says the value may contain only letters, digits and dashes. The SDK only tests the first character. A UUID with a stray character in the middle passes this rule."
+      },
+      "ar": {
+        "title": "معرّف الفاتورة UUID مفقود أو غير صالح",
+        "meaning": "الفاتورة لا تحتوي على الوسم cbc:UUID، أو أنه فارغ، أو يبدأ بحرف غير مسموح (المسموح: حرف أو رقم أو نقطة أو شرطة).",
+        "fix": "أضف cbc:UUID فريداً في المستوى الأعلى من الفاتورة، مثل UUID من النوع 4: 8e6000cf-1a98-4174-b3e7-b5d5954bc10d. ولّد قيمة جديدة لكل فاتورة.",
+        "executed": "النص المنشور يقول إن القيمة تحتوي حروفاً وأرقاماً وشرطات فقط، لكن الـ SDK يفحص أول خانة فقط، فيمرّ UUID فيه رمز غريب في المنتصف."
+      },
+      "before": "<cbc:ID>INV-1001</cbc:ID>\n<!-- no cbc:UUID -->",
+      "after": "<cbc:ID>INV-1001</cbc:ID>\n<cbc:UUID>8e6000cf-1a98-4174-b3e7-b5d5954bc10d</cbc:UUID>",
+      "keywords": {
+        "en": [
+          "invoice UUID invalid",
+          "KSA-1",
+          "cbc:UUID"
+        ],
+        "ar": [
+          "UUID الفاتورة",
+          "معرف الفاتورة الفريد"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-04",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The document issue date (BT-2) must be less or equal to the current date.",
+      "failsWhen": "((. castable as xs:date ) and normalize-space(.)!='') and xs:date(.) > current-date()",
+      "assertTest": "xs:date(.) <= current-date()",
+      "gates": [],
+      "context": "cbc:IssueDate",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-04.xml",
+      "en": {
+        "title": "Issue date is in the future",
+        "meaning": "cbc:IssueDate is later than the current date on the machine that ran the check.",
+        "fix": "Use the real issue date in the seller's local time. A common cause is formatting the date in UTC after midnight in Saudi Arabia, or a server clock that is wrong.",
+        "executed": "Only a well-formed date later than today fires this rule. A malformed date such as 03/12/2026 is not caught here."
+      },
+      "ar": {
+        "title": "تاريخ إصدار الفاتورة في المستقبل",
+        "meaning": "قيمة cbc:IssueDate أكبر من تاريخ اليوم على الجهاز الذي أجرى الفحص.",
+        "fix": "استخدم تاريخ الإصدار الفعلي بتوقيت البائع المحلي. من الأسباب الشائعة تنسيق التاريخ بتوقيت UTC بعد منتصف الليل في السعودية، أو ضبط ساعة الخادم بشكل خاطئ.",
+        "executed": "القاعدة تعمل فقط عند وجود تاريخ بصيغة صحيحة وأكبر من اليوم. التاريخ بصيغة خاطئة مثل 03/12/2026 لا تلتقطه هذه القاعدة."
+      },
+      "before": "<cbc:IssueDate>2099-01-01</cbc:IssueDate>",
+      "after": "<cbc:IssueDate>2026-12-03</cbc:IssueDate>",
+      "keywords": {
+        "en": [
+          "invoice date in the future",
+          "IssueDate",
+          "BT-2"
+        ],
+        "ar": [
+          "تاريخ الفاتورة في المستقبل",
+          "تاريخ إصدار الفاتورة"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-05",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The invoice type code (BT-3) must be equal to one of value from the subset of UN/CEFACT code list 1001, D.16B agreed for KSA electronic invoices. Please refer paragraph 11.2.1 of XML implementation Standards.",
+      "failsWhen": "not(not(contains(normalize-space(.), ' ')) and contains(' 388 383 381 386 ', concat(' ', normalize-space(.), ' ')))",
+      "assertTest": "not(contains(normalize-space(.), ' ')) and contains(' 388 383 381 ', concat(' ', normalize-space(.), ' '))",
+      "gates": [],
+      "context": "cbc:InvoiceTypeCode",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-05.xml",
+      "en": {
+        "title": "Invoice type code is not accepted",
+        "meaning": "cbc:InvoiceTypeCode must be one of the codes ZATCA accepts. Anything else is rejected.",
+        "fix": "Use 388 for an invoice, 383 for a debit note, 381 for a credit note. Do not put the subtype (0100000) here; that goes in the name attribute.",
+        "executed": "The SDK list also accepts 386 (prepayment invoice). The published text lists only 388, 383 and 381."
+      },
+      "ar": {
+        "title": "رمز نوع الفاتورة غير مقبول",
+        "meaning": "يجب أن تكون قيمة cbc:InvoiceTypeCode أحد الرموز التي تقبلها الهيئة، وأي رمز آخر يُرفض.",
+        "fix": "استخدم 388 للفاتورة، و383 للإشعار المدين، و381 للإشعار الدائن. لا تضع نوع المعاملة (0100000) هنا، مكانه الخاصية name.",
+        "executed": "قائمة الـ SDK تقبل أيضاً الرمز 386 (فاتورة دفعة مقدمة) رغم أن النص المنشور يذكر 388 و383 و381 فقط."
+      },
+      "before": "<cbc:InvoiceTypeCode name=\"0100000\">999</cbc:InvoiceTypeCode>",
+      "after": "<cbc:InvoiceTypeCode name=\"0100000\">388</cbc:InvoiceTypeCode>",
+      "keywords": {
+        "en": [
+          "invoice type code 388",
+          "InvoiceTypeCode",
+          "BT-3"
+        ],
+        "ar": [
+          "نوع الفاتورة 388",
+          "رمز نوع الفاتورة"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-06",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The invoice transaction code (KSA-2) must exist and respect the following structure: NNPNESBCG where NN (positions 1 and 2) = invoice subtype: - 01 for tax invoice - 02 for simplified tax invoice P (position 3) = 3rd Party invoice transaction, 0 for false, 1 for true; N (position 4) = Nominal invoice transaction, 0 for false, 1 for true; E (position 5) = Exports invoice transaction, 0 for false, 1 for true; S (position 6) = Summary invoice transaction, 0 for false, 1 for true; B (position 7) = Self billed invoice transaction, 0 for false, 1 for true; C (position 8) = Continuous Supply invoice transaction, 0 for false, 1 for true; G (position 9) = B2G invoice transaction, 0 for false, 1 for true",
+      "failsWhen": "not( ( ( (string-length(@name) = 7 and (substring(@name,1,2) = '01' or substring(@name,1,2) = '02') and (substring(@name,3,1) = '0' or substring(@name,3,1) = '1') and (substring(@name,4,1) = '0' or substring(@name,4,1) = '1') and (substring(@name,5,1) = '0' or substring(@name,5,1) = '1') and (substring(@name,6,1) = '0' or substring(@name,6,1) = '1') and (substring(@name,7,1) = '0' or substring(@name,7,1) = '1') ) or (string-length(@name) = 9 and (substring(@name,1,2) = '01' or substring(@name,1,2) = '02') and (substring(@name,3,1) = '0' or substring(@name,3,1) = '1') and (substring(@name,4,1) = '0' or substring(@name,4,1) = '1') and (substring(@name,5,1) = '0' or substring(@name,5,1) = '1') and (substring(@name,6,1) = '0' or substring(@name,6,1) = '1') and (substring(@name,7,1) = '0' or substring(@name,7,1) = '1') and (substring(@name,8,1) = '0' or substring(@name,8,1) = '1') and (substring(@name,9,1) = '0' or substring(@name,9,1) = '1') ) or (string-length(@name) = 8 and (substring(@name,1,2) = '01' or substring(@name,1,2) = '02') and (substring(@name,3,1) = '0' or substring(@name,3,1) = '1') and (substring(@name,4,1) = '0' or substring(@name,4,1) = '1') and (substring(@name,5,1) = '0' or substring(@name,5,1) = '1') and (substring(@name,6,1) = '0' or substring(@name,6,1) = '1') and (substring(@name,7,1) = '0' or substring(@name,7,1) = '1') and (substring(@name,8,1) = '0' or substring(@name,8,1) = '1') ) ) ) )",
+      "assertTest": "((string-length(@name))= 7) and ((substring(@name,1,2) = '01') or (substring(@name,1,2) = '02')) and ((substring(@name,3,1) = '0') or (substring(@name,3,1) = '1')) and ((substring(@name,4,1) = '0') or (substring(@name,4,1) = '1')) and ((substring(@name,5,1) = '0') or (substring(@name,5,1) = '1')) and ((substring(@name,6,1) = '0') or (substring(@name,6,1) = '1')) and ((substring(@name,7,1) = '0') or (substring(@name,7,1) = '1'))",
+      "gates": [],
+      "context": "cbc:InvoiceTypeCode",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-06.xml",
+      "en": {
+        "title": "Transaction code (KSA-2) has the wrong structure",
+        "meaning": "The name attribute of cbc:InvoiceTypeCode must be a string of 7 digits (NNPNESB) or 9 digits (NNPNESBCG). The first two are 01 (standard) or 02 (simplified). Every other position is 0 or 1.",
+        "fix": "Set name to for example 0100000 for a plain standard invoice or 0200000 for a plain simplified one. Positions 3 to 7 flag third party, nominal, export, summary and self-billed. Use 1 only when it applies.",
+        "executed": "The SDK accepts the 9-character form (adds continuous supply and B2G). Guides that say \"7 digits\" are incomplete."
+      },
+      "ar": {
+        "title": "رمز المعاملة (KSA-2) بصيغة خاطئة",
+        "meaning": "يجب أن تكون الخاصية name في cbc:InvoiceTypeCode سلسلة من 7 خانات (NNPNESB) أو 9 خانات (NNPNESBCG). أول خانتين 01 للفاتورة الضريبية أو 02 للمبسطة، وكل خانة أخرى 0 أو 1.",
+        "fix": "اكتب name مثل 0100000 لفاتورة ضريبية عادية أو 0200000 لفاتورة مبسطة عادية. الخانات من 3 إلى 7 تعني: طرف ثالث، اسمية، تصدير، ملخصة، فوترة ذاتية. ضع 1 فقط عند انطباقها.",
+        "executed": "الـ SDK يقبل أيضاً الصيغة ذات 9 خانات (توريد مستمر وB2G)، فالأدلة التي تقول 7 خانات فقط ناقصة."
+      },
+      "before": "<cbc:InvoiceTypeCode name=\"0300000\">388</cbc:InvoiceTypeCode>",
+      "after": "<cbc:InvoiceTypeCode name=\"0100000\">388</cbc:InvoiceTypeCode>",
+      "keywords": {
+        "en": [
+          "KSA-2",
+          "transaction type code NNPNESB",
+          "InvoiceTypeCode name"
+        ],
+        "ar": [
+          "رمز المعاملة KSA-2",
+          "نوع الفاتورة ضريبية مبسطة"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-08",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The seller identification (BT-29) must exist only once with one of the scheme ID (BT-29-1) (CRN, MOM, MLS, SAG, OTH, 700) and must contain only alphanumeric characters. Commercial Registration number with \"CRN\" as schemeID. MOMRAH license with \"MOM\" as schemeID. MHRSD license with \"MLS\" as schemeID. 700 Number with \"700\" as schemeID. MISA license with \"SAG\" as schemeID. Other OD with \"OTH\" as schemeID. In case of multiple commercial registrations, the seller should fill the commercial registration of the branch in respect of which the Tax Invoice is being issued. In case multiple IDs exist then one of the above must be entered following the sequence specified above.",
+      "failsWhen": "not( exists(cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID) and string-length(cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID/normalize-space(@schemeID)) > 2 and contains('CRN MOM MLS SAG OTH 700', normalize-space(cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID/@schemeID)))",
+      "assertTest": "not( string-length(normalize-space( ./@schemeID)) > 2 and contains('CRN MOM MLS SAG OTH 700', ./@schemeID) and (matches((.), '^[a-zA-Z0-9]*$')) )",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-08.xml",
+      "en": {
+        "title": "Seller identification is missing or has no valid scheme",
+        "meaning": "The seller party needs a cac:PartyIdentification/cbc:ID whose schemeID is one of CRN, MOM, MLS, SAG, OTH or 700.",
+        "fix": "Add the commercial registration number: <cac:PartyIdentification><cbc:ID schemeID=\"CRN\">1010010000</cbc:ID></cac:PartyIdentification> inside the seller cac:Party.",
+        "executed": "The element is cbc:ID with a schemeID attribute, not cbc:IdentificationCode. The published text also asks for alphanumeric content, which the SDK does not check."
+      },
+      "ar": {
+        "title": "معرّف البائع مفقود أو بدون نوع صحيح",
+        "meaning": "يحتاج طرف البائع إلى cac:PartyIdentification/cbc:ID تكون قيمة schemeID فيه واحدة من CRN أو MOM أو MLS أو SAG أو OTH أو 700.",
+        "fix": "أضف رقم السجل التجاري داخل cac:Party للبائع: <cac:PartyIdentification><cbc:ID schemeID=\"CRN\">1010010000</cbc:ID></cac:PartyIdentification>.",
+        "executed": "العنصر هو cbc:ID مع الخاصية schemeID وليس cbc:IdentificationCode. والنص المنشور يشترط محتوى أبجدياً رقمياً لكن الـ SDK لا يفحصه."
+      },
+      "before": "<cac:AccountingSupplierParty><cac:Party>\n  <!-- no cac:PartyIdentification -->",
+      "after": "<cac:AccountingSupplierParty><cac:Party>\n  <cac:PartyIdentification><cbc:ID schemeID=\"CRN\">1010010000</cbc:ID></cac:PartyIdentification>",
+      "keywords": {
+        "en": [
+          "seller identification BT-29",
+          "seller CRN schemeID"
+        ],
+        "ar": [
+          "معرف البائع",
+          "السجل التجاري للبائع"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-09",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "Seller address must contain street name (BT-35), building number (KSA-17), postal code (BT-38), city (BT-37), district (KSA-3), country code (BT-40). For more information please access this link: https://splonline.com.sa/en/national-address-1/",
+      "failsWhen": "not(exists(cbc:StreetName) and exists(cbc:BuildingNumber) and exists(cbc:CityName) and exists(cbc:PostalZone) and exists(cbc:CitySubdivisionName) and exists(cac:Country/cbc:IdentificationCode))",
+      "assertTest": "exists(cbc:StreetName) and exists(cbc:BuildingNumber) and exists(cbc:PlotIdentification) and exists(cbc:CityName) and exists(cbc:PostalZone) and exists(cbc:CitySubdivisionName) and exists(cac:Country/cbc:IdentificationCode)",
+      "gates": [],
+      "context": "cac:AccountingSupplierParty/cac:Party/cac:PostalAddress",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-09.xml",
+      "en": {
+        "title": "Seller address is incomplete",
+        "meaning": "The seller cac:PostalAddress must have street, building number, city, postal code, district and country code.",
+        "fix": "Fill every field from the seller's Saudi national address: cbc:StreetName, cbc:BuildingNumber, cbc:CityName, cbc:PostalZone, cbc:CitySubdivisionName (district) and cac:Country/cbc:IdentificationCode.",
+        "executed": "The SDK checks six elements. cbc:PlotIdentification appears in the published assertion but is not executed."
+      },
+      "ar": {
+        "title": "عنوان البائع غير مكتمل",
+        "meaning": "يجب أن يحتوي cac:PostalAddress للبائع على الشارع ورقم المبنى والمدينة والرمز البريدي والحي ورمز الدولة.",
+        "fix": "املأ كل الحقول من العنوان الوطني للبائع: cbc:StreetName وcbc:BuildingNumber وcbc:CityName وcbc:PostalZone وcbc:CitySubdivisionName (الحي) وcac:Country/cbc:IdentificationCode.",
+        "executed": "الـ SDK يفحص ستة عناصر. العنصر cbc:PlotIdentification مذكور في النص المنشور لكنه لا يُفحص فعلياً."
+      },
+      "before": "<cac:PostalAddress>\n  <cbc:StreetName>Prince Sultan</cbc:StreetName>\n  <cbc:BuildingNumber>1234</cbc:BuildingNumber>\n  <!-- no CitySubdivisionName -->",
+      "after": "<cac:PostalAddress>\n  <cbc:StreetName>Prince Sultan</cbc:StreetName>\n  <cbc:BuildingNumber>1234</cbc:BuildingNumber>\n  <cbc:CitySubdivisionName>Al-Murabba</cbc:CitySubdivisionName>",
+      "keywords": {
+        "en": [
+          "seller address incomplete",
+          "national address ZATCA"
+        ],
+        "ar": [
+          "عنوان البائع",
+          "العنوان الوطني للبائع"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-10",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "Where the Buyer Country Code (BT-55) is other than 'SA' Buyer address must contain a street (BT-50), city (BT-52), country code (BT-55). This rule does not apply on the simplified tax invoices and associated credit notes and debit notes (KSA-2, position 1 and 2 = 02).",
+      "failsWhen": "not (string-length(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode) > 0 and string-length(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:StreetName) > 0 and string-length(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CityName) > 0 and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:StreetName) and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CityName) and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode))",
+      "assertTest": "exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:StreetName) and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CityName) and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:PostalZone) and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CitySubdivisionName) and exists(//cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode)",
+      "gates": [
+        "boolean(//*[matches(@name, '01\\d{5}')])"
+      ],
+      "context": "cbc:InvoiceTypeCode[substring(@name, 1, 2) = '01'] | cbc:InvoiceTypeCode[substring(@name, 1, 2) = '02']",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-10.xml",
+      "en": {
+        "title": "Buyer address is incomplete on a standard invoice",
+        "meaning": "On a standard tax invoice (transaction code starting 01) the buyer address needs a street, a city and a country code.",
+        "fix": "Add cbc:StreetName, cbc:CityName and cac:Country/cbc:IdentificationCode to the buyer cac:PostalAddress. Simplified invoices (02) are not checked.",
+        "executed": "The published text limits this to buyers outside Saudi Arabia. The SDK checks every standard invoice, whatever the buyer country, and does not require postal code or district."
+      },
+      "ar": {
+        "title": "عنوان المشتري غير مكتمل في الفاتورة الضريبية",
+        "meaning": "في الفاتورة الضريبية القياسية (رمز المعاملة يبدأ بـ 01) يحتاج عنوان المشتري إلى شارع ومدينة ورمز دولة.",
+        "fix": "أضف cbc:StreetName وcbc:CityName وcac:Country/cbc:IdentificationCode إلى cac:PostalAddress للمشتري. الفواتير المبسطة (02) لا تُفحص.",
+        "executed": "النص المنشور يقصر القاعدة على المشتري خارج السعودية، لكن الـ SDK يفحص كل فاتورة ضريبية مهما كانت دولة المشتري، ولا يشترط الرمز البريدي ولا الحي."
+      },
+      "before": "<cac:AccountingCustomerParty><cac:Party><cac:PostalAddress>\n  <cbc:CityName>Riyadh</cbc:CityName>\n  <!-- no StreetName -->",
+      "after": "<cac:AccountingCustomerParty><cac:Party><cac:PostalAddress>\n  <cbc:StreetName>Olaya Street</cbc:StreetName>\n  <cbc:CityName>Riyadh</cbc:CityName>",
+      "keywords": {
+        "en": [
+          "buyer address incomplete",
+          "BT-50 BT-52"
+        ],
+        "ar": [
+          "عنوان المشتري",
+          "عنوان المشتري ناقص"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-14",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The buyer identification (BT-46), required only if buyer is not VAT registered, then the buyer identification (BT-46) must be provided with one of the scheme IDs (BT-46-1) (TIN, CRN, MOM, MLS, 700, SAG, NAT, GCC, IQA, PAS, OTH) and must contain only alphanumeric characters. Tax Identification Number \"TIN\" as schemeID ;Commercial registration number with \"CRN\" as schemeID ;MOMRAH license with \"MOM\" as schemeID ;MHRSD license with \"MLS\" as schemeID ;700 Number with \"700\" as schemeID ;MISA license with \"SAG\" as schemeID ;National ID with \"NAT\" as schemeID ;GCC ID with \"GCC\" as schemeID ;Iqama Number with \"IQA\" as schemeID ;Passport ID with \"PAS\" as schemeID ;Other ID with \"OTH\" as schemeID. ;In case of multiple commercial registrations, the seller should fill the commercial registration of the branch in respect of which the Tax Invoice is being issued. In case multiple IDs exist then one of the above must be entered following the sequence specified above",
+      "failsWhen": "not( string-length(normalize-space( ./@schemeID)) > 2 and contains('TIN NAT IQA PAS CRN MOM MLS 700 SAG GCC OTH', normalize-space(./@schemeID)))",
+      "assertTest": "contains(' NAT TIN IQA PAS CRN MOM MLS SAG GCC OTH 700', ./@schemeID) and (matches((.), '^[a-zA-Z0-9]*$'))",
+      "gates": [],
+      "context": "cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-14.xml",
+      "en": {
+        "title": "Buyer identification has no valid scheme",
+        "meaning": "When the buyer has a cac:PartyIdentification/cbc:ID, its schemeID must be one of TIN, NAT, IQA, PAS, CRN, MOM, MLS, 700, SAG, GCC or OTH.",
+        "fix": "Set the schemeID to match the number: CRN for a commercial registration, NAT for a national ID, IQA for an iqama, TIN for a tax number, and so on.",
+        "executed": "The rule only runs when a buyer cbc:ID exists. A buyer with no identification at all is not flagged by this rule. The alphanumeric check in the published text is not executed."
+      },
+      "ar": {
+        "title": "معرّف المشتري بدون نوع صحيح",
+        "meaning": "إذا كان للمشتري cac:PartyIdentification/cbc:ID فيجب أن تكون قيمة schemeID واحدة من TIN أو NAT أو IQA أو PAS أو CRN أو MOM أو MLS أو 700 أو SAG أو GCC أو OTH.",
+        "fix": "اجعل schemeID مطابقاً لنوع الرقم: CRN للسجل التجاري، NAT للهوية الوطنية، IQA للإقامة، TIN للرقم الضريبي، وهكذا.",
+        "executed": "القاعدة تعمل فقط عند وجود cbc:ID للمشتري، فغياب المعرّف تماماً لا تلتقطه. والفحص الأبجدي الرقمي في النص المنشور لا يُنفذ."
+      },
+      "before": "<cac:PartyIdentification><cbc:ID schemeID=\"ABC\">1010010001</cbc:ID></cac:PartyIdentification>",
+      "after": "<cac:PartyIdentification><cbc:ID schemeID=\"CRN\">1010010001</cbc:ID></cac:PartyIdentification>",
+      "keywords": {
+        "en": [
+          "buyer identification BT-46",
+          "buyer schemeID"
+        ],
+        "ar": [
+          "معرف المشتري",
+          "الرقم الضريبي للمشتري"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-15",
+      "severity": "warning",
+      "category": null,
+      "officialText": "The tax invoice ((invoice type code (BT-30) = 388) and (invoice transaction code (KSA-2) has \"01\" as first 2 digits)) must contain the supply date (KSA-5).",
+      "failsWhen": "not(exists(//cac:Delivery/cbc:ActualDeliveryDate) and normalize-space(//cac:Delivery/cbc:ActualDeliveryDate) != '')",
+      "assertTest": "exists(//cac:Delivery/cbc:ActualDeliveryDate) and normalize-space(//cac:Delivery/cbc:ActualDeliveryDate) != ''",
+      "gates": [],
+      "context": "cbc:InvoiceTypeCode[substring(@name, 1, 2) = '01'][/ubl:Invoice[cbc:InvoiceTypeCode ='388']]",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-15.xml",
+      "en": {
+        "title": "Tax invoice has no supply date",
+        "meaning": "A standard tax invoice (type 388, transaction code 01) needs cac:Delivery/cbc:ActualDeliveryDate.",
+        "fix": "Add <cac:Delivery><cbc:ActualDeliveryDate>2026-12-03</cbc:ActualDeliveryDate></cac:Delivery> with the date the goods or services were supplied.",
+        "executed": "Runs for type 388 with transaction code 01 only. Simplified invoices and credit or debit notes are not checked here."
+      },
+      "ar": {
+        "title": "الفاتورة الضريبية بدون تاريخ التوريد",
+        "meaning": "الفاتورة الضريبية القياسية (النوع 388 ورمز المعاملة 01) تحتاج إلى cac:Delivery/cbc:ActualDeliveryDate.",
+        "fix": "أضف <cac:Delivery><cbc:ActualDeliveryDate>2026-12-03</cbc:ActualDeliveryDate></cac:Delivery> بتاريخ توريد السلع أو الخدمات.",
+        "executed": "تعمل القاعدة للنوع 388 مع رمز المعاملة 01 فقط، ولا تُفحص الفواتير المبسطة ولا الإشعارات."
+      },
+      "before": "<!-- no cac:Delivery -->",
+      "after": "<cac:Delivery><cbc:ActualDeliveryDate>2026-12-03</cbc:ActualDeliveryDate></cac:Delivery>",
+      "keywords": {
+        "en": [
+          "supply date missing",
+          "ActualDeliveryDate",
+          "KSA-5"
+        ],
+        "ar": [
+          "تاريخ التوريد",
+          "تاريخ التسليم الفعلي"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-17",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "Debit and credit note (invoice type code (BT-3) is equal to 383 or 381) must contain the reason (KSA-10) for this invoice type issuing.",
+      "failsWhen": "not(exists(./cbc:InstructionNote))",
+      "assertTest": "exists(//cac:PaymentMeans/cbc:InstructionNote)",
+      "gates": [
+        "for-each //cac:PaymentMeans"
+      ],
+      "context": "/ubl:Invoice[cbc:InvoiceTypeCode = '381'] | /ubl:Invoice[cbc:InvoiceTypeCode = '383']",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-17.xml",
+      "en": {
+        "title": "Credit or debit note has no reason",
+        "meaning": "A credit note (381) or debit note (383) must carry the reason for issuing it, in cbc:InstructionNote inside cac:PaymentMeans.",
+        "fix": "Add <cbc:InstructionNote>Returned goods</cbc:InstructionNote> inside the cac:PaymentMeans block.",
+        "executed": "The note goes inside cac:PaymentMeans, not at the top level. The check runs once per cac:PaymentMeans, so a note with no PaymentMeans block at all passes this rule."
+      },
+      "ar": {
+        "title": "الإشعار الدائن أو المدين بدون سبب",
+        "meaning": "يجب أن يتضمن الإشعار الدائن (381) أو المدين (383) سبب الإصدار في cbc:InstructionNote داخل cac:PaymentMeans.",
+        "fix": "أضف <cbc:InstructionNote>مرتجعات</cbc:InstructionNote> داخل الكتلة cac:PaymentMeans.",
+        "executed": "الملاحظة تُكتب داخل cac:PaymentMeans وليس في المستوى الأعلى. والفحص يتكرر لكل كتلة cac:PaymentMeans، فالإشعار الذي لا يحتوي أي كتلة منها يمرّ من هذه القاعدة."
+      },
+      "before": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>10</cbc:PaymentMeansCode>\n</cac:PaymentMeans>",
+      "after": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>10</cbc:PaymentMeansCode>\n  <cbc:InstructionNote>Returned goods</cbc:InstructionNote>\n</cac:PaymentMeans>",
+      "keywords": {
+        "en": [
+          "credit note reason",
+          "InstructionNote",
+          "KSA-10"
+        ],
+        "ar": [
+          "سبب الإشعار الدائن",
+          "سبب الإشعار المدين"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-26",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "If the invoice contains the previous invoice hash (KSA-13), this hash must be base64 encoded SHA256. The hash shall be computed using the following method as described in the ds:transforms block in the XML Invoice Specifications: 1. Remove the <Invoice><ext:UBLExtensions/> block 2. Remove the <Invoice><cac:AdditionalDocumentReference/> block where <cbc:ID/> = QR 3. Remove the <Invoice><cac:Signature/> block 4. Canonicalize the Invoice using the C14N11 standard 5. Hash the resulting string using SHA256 to a binary object 6. Base64 encode the binary object to generate the digest value For the first invoice, the previous invoice hash is \"NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==\", the equivalent for base64 encoded SHA256 of \"0\" (zero) character.",
+      "failsWhen": "not(exists(cbc:EmbeddedDocumentBinaryObject) and (cbc:EmbeddedDocumentBinaryObject) != '' and (cbc:EmbeddedDocumentBinaryObject[normalize-space(@mimeCode) = 'text/plain']))",
+      "assertTest": "exists(cbc:EmbeddedDocumentBinaryObject) and (cbc:EmbeddedDocumentBinaryObject) != '' and (cbc:EmbeddedDocumentBinaryObject[normalize-space(@mimeCode) = 'text/plain'])",
+      "gates": [],
+      "context": "cac:AdditionalDocumentReference[normalize-space(cbc:ID) = 'PIH']/cac:Attachment",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-26.xml",
+      "en": {
+        "title": "Previous invoice hash (PIH) is missing its value",
+        "meaning": "The PIH reference exists but its cbc:EmbeddedDocumentBinaryObject is empty or does not have mimeCode=\"text/plain\".",
+        "fix": "Put the base64 hash of the previous invoice in the attachment and keep mimeCode=\"text/plain\". For the first invoice use the ZATCA seed value NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==.",
+        "executed": "This rule only checks the attachment is present, non-empty and typed text/plain. It does not recompute the hash, so a wrong hash passes here. The chain command in the CLI checks the hashes."
+      },
+      "ar": {
+        "title": "قيمة تجزئة الفاتورة السابقة (PIH) مفقودة",
+        "meaning": "مرجع PIH موجود لكن cbc:EmbeddedDocumentBinaryObject فارغ أو لا يحمل الخاصية mimeCode=\"text/plain\".",
+        "fix": "ضع تجزئة الفاتورة السابقة بصيغة base64 في المرفق واترك mimeCode=\"text/plain\". في أول فاتورة استخدم القيمة الابتدائية من الهيئة: NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==.",
+        "executed": "القاعدة تتأكد فقط من وجود المرفق وعدم فراغه ونوعه text/plain، ولا تعيد حساب التجزئة، فالتجزئة الخاطئة تمرّ منها. أمر chain في سطر الأوامر يفحص التجزئات."
+      },
+      "before": "<cbc:EmbeddedDocumentBinaryObject mimeCode=\"text/xml\">NWZlY2Vi...</cbc:EmbeddedDocumentBinaryObject>",
+      "after": "<cbc:EmbeddedDocumentBinaryObject mimeCode=\"text/plain\">NWZlY2Vi...</cbc:EmbeddedDocumentBinaryObject>",
+      "keywords": {
+        "en": [
+          "previous invoice hash PIH",
+          "PIH base64 SHA256"
+        ],
+        "ar": [
+          "PIH تجزئة الفاتورة السابقة",
+          "قيمة PIH"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-27",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The document must contain a QR code (KSA-14), and this code must be base64Binary.",
+      "failsWhen": "not((cac:AdditionalDocumentReference[normalize-space(cbc:ID) = 'QR'] and exists(cac:AdditionalDocumentReference[normalize-space(cbc:ID) = 'QR']/cac:Attachment/cbc:EmbeddedDocumentBinaryObject) and (normalize-space(cac:AdditionalDocumentReference[cbc:ID = 'QR']/cac:Attachment/cbc:EmbeddedDocumentBinaryObject) != '') and (cac:AdditionalDocumentReference[cbc:ID = 'QR']/cac:Attachment/cbc:EmbeddedDocumentBinaryObject[normalize-space(@mimeCode) = 'text/plain'])) )",
+      "assertTest": "(cac:AdditionalDocumentReference[normalize-space(cbc:ID) = 'QR'] and exists(cac:AdditionalDocumentReference/cac:Attachment/cbc:EmbeddedDocumentBinaryObject) and (cac:AdditionalDocumentReference/cac:Attachment/cbc:EmbeddedDocumentBinaryObject) != '' and (cac:AdditionalDocumentReference/cac:Attachment/cbc:EmbeddedDocumentBinaryObject[normalize-space(@mimeCode) = 'text/plain']))",
+      "gates": [
+        "boolean(//*[matches(@name, '02\\d{5}')])"
+      ],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-27.xml",
+      "en": {
+        "title": "Simplified invoice has no QR code",
+        "meaning": "A simplified invoice (transaction code 02) must have an AdditionalDocumentReference with cbc:ID QR and a non-empty attachment typed text/plain.",
+        "fix": "Add the QR reference: <cac:AdditionalDocumentReference><cbc:ID>QR</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject mimeCode=\"text/plain\">BASE64</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference>. The value is the TLV bytes of tags 1 to 5 (seller, VAT number, timestamp, total, VAT) in base64.",
+        "executed": "Runs for simplified invoices only. It checks presence and mimeCode, not that the text is valid TLV. Use the qr command in the CLI to decode it."
+      },
+      "ar": {
+        "title": "الفاتورة المبسطة بدون رمز QR",
+        "meaning": "الفاتورة المبسطة (رمز المعاملة 02) يجب أن تحتوي AdditionalDocumentReference بالمعرف QR ومرفقاً غير فارغ من النوع text/plain.",
+        "fix": "أضف مرجع QR: <cac:AdditionalDocumentReference><cbc:ID>QR</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject mimeCode=\"text/plain\">BASE64</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference>. القيمة هي بايتات TLV للوسوم من 1 إلى 5 (البائع، الرقم الضريبي، الوقت، الإجمالي، الضريبة) بصيغة base64.",
+        "executed": "تعمل للفواتير المبسطة فقط، وتفحص وجود المرفق ونوعه ولا تتحقق من أن النص TLV صحيح. استخدم أمر qr في سطر الأوامر لفك الترميز."
+      },
+      "before": "<!-- no AdditionalDocumentReference with ID QR -->",
+      "after": "<cac:AdditionalDocumentReference>\n  <cbc:ID>QR</cbc:ID>\n  <cac:Attachment><cbc:EmbeddedDocumentBinaryObject mimeCode=\"text/plain\">AQVT...</cbc:EmbeddedDocumentBinaryObject></cac:Attachment>\n</cac:AdditionalDocumentReference>",
+      "keywords": {
+        "en": [
+          "QR code ZATCA simplified invoice",
+          "KSA-14 QR"
+        ],
+        "ar": [
+          "QR code الفاتورة المبسطة",
+          "رمز الاستجابة السريعة هيئة الزكاة"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-33",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "Each invoice must have an invoice counter value (KSA-16).",
+      "failsWhen": "not((cac:AdditionalDocumentReference[normalize-space(cbc:ID) = 'ICV'] and (cac:AdditionalDocumentReference/cbc:UUID) != ''))",
+      "assertTest": "(cac:AdditionalDocumentReference[normalize-space(cbc:ID) = 'ICV'] and (cac:AdditionalDocumentReference/cbc:UUID) != '')",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-33.xml",
+      "en": {
+        "title": "Invoice counter value (ICV) is missing",
+        "meaning": "There is no AdditionalDocumentReference with cbc:ID ICV, or its cbc:UUID is empty.",
+        "fix": "Add <cac:AdditionalDocumentReference><cbc:ID>ICV</cbc:ID><cbc:UUID>23</cbc:UUID></cac:AdditionalDocumentReference>. The counter goes up by one for every invoice from the same device and never resets.",
+        "executed": "The counter value sits in cbc:UUID of the ICV reference, not in cbc:ID. Several guides get this wrong."
+      },
+      "ar": {
+        "title": "عداد الفاتورة (ICV) مفقود",
+        "meaning": "لا يوجد AdditionalDocumentReference بالمعرف ICV، أو أن cbc:UUID فيه فارغ.",
+        "fix": "أضف <cac:AdditionalDocumentReference><cbc:ID>ICV</cbc:ID><cbc:UUID>23</cbc:UUID></cac:AdditionalDocumentReference>. يزيد العداد بواحد مع كل فاتورة من نفس الجهاز ولا يعود إلى الصفر أبداً.",
+        "executed": "قيمة العداد توضع في cbc:UUID داخل مرجع ICV وليس في cbc:ID، وكثير من الأدلة تخطئ في هذه النقطة."
+      },
+      "before": "<cac:AdditionalDocumentReference>\n  <cbc:ID>ICV</cbc:ID>\n  <cbc:UUID></cbc:UUID>\n</cac:AdditionalDocumentReference>",
+      "after": "<cac:AdditionalDocumentReference>\n  <cbc:ID>ICV</cbc:ID>\n  <cbc:UUID>23</cbc:UUID>\n</cac:AdditionalDocumentReference>",
+      "keywords": {
+        "en": [
+          "ICV invoice counter value",
+          "KSA-16"
+        ],
+        "ar": [
+          "ICV عداد الفاتورة",
+          "قيمة العداد"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-34",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The invoice counter value (KSA-16) contains only digits.",
+      "failsWhen": "not(matches(cac:AdditionalDocumentReference/cbc:UUID, '^[0-9]*$'))",
+      "assertTest": "matches(cac:AdditionalDocumentReference/cbc:UUID, '^[0-9]*$')",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-34.xml",
+      "en": {
+        "title": "Invoice counter value has non-digit characters",
+        "meaning": "The ICV value (cbc:UUID in the ICV reference) must contain digits only.",
+        "fix": "Remove prefixes and separators. Use 23, not INV-23 or 0023-A. Leading zeros are allowed but not useful."
+      },
+      "ar": {
+        "title": "عداد الفاتورة يحتوي على رموز غير رقمية",
+        "meaning": "يجب أن تحتوي قيمة ICV (cbc:UUID في مرجع ICV) على أرقام فقط.",
+        "fix": "احذف البادئات والفواصل. استخدم 23 وليس INV-23 أو 0023-A."
+      },
+      "before": "<cbc:ID>ICV</cbc:ID>\n<cbc:UUID>INV-23</cbc:UUID>",
+      "after": "<cbc:ID>ICV</cbc:ID>\n<cbc:UUID>23</cbc:UUID>",
+      "keywords": {
+        "en": [
+          "ICV digits only",
+          "invoice counter digits"
+        ],
+        "ar": [
+          "ICV أرقام فقط",
+          "عداد الفاتورة أرقام"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-37",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The seller address building number must contain 4 digits.",
+      "failsWhen": "not(matches(cac:PostalAddress/cbc:BuildingNumber, '^[0-9]{4}$'))",
+      "assertTest": "matches(cac:PostalAddress/cbc:BuildingNumber, '^[0-9]{4}$')",
+      "gates": [],
+      "context": "cac:AccountingSupplierParty/cac:Party",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-37.xml",
+      "en": {
+        "title": "Seller building number is not 4 digits",
+        "meaning": "cbc:BuildingNumber in the seller address must be exactly 4 digits.",
+        "fix": "Use the 4-digit building number from the national address, for example 1234. Pad with zeros if the number is shorter."
+      },
+      "ar": {
+        "title": "رقم مبنى البائع ليس من 4 أرقام",
+        "meaning": "يجب أن يكون cbc:BuildingNumber في عنوان البائع من 4 أرقام بالضبط.",
+        "fix": "استخدم رقم المبنى المكوّن من 4 أرقام كما في العنوان الوطني، مثل 1234. أضف أصفاراً في البداية إذا كان الرقم أقصر."
+      },
+      "before": "<cbc:BuildingNumber>12</cbc:BuildingNumber>",
+      "after": "<cbc:BuildingNumber>1234</cbc:BuildingNumber>",
+      "keywords": {
+        "en": [
+          "building number 4 digits",
+          "BuildingNumber KSA-17"
+        ],
+        "ar": [
+          "رقم المبنى 4 أرقام",
+          "رقم مبنى البائع"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-39",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The invoice must contain the seller VAT registration number or seller group VAT registration number (BT-31).",
+      "failsWhen": "not(((cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID) != '' and (cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme[normalize-space(cbc:ID) = 'VAT'])))",
+      "assertTest": "not(((cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID) != '' and (cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme[normalize-space(cbc:ID) = 'VAT'])))",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-39.xml",
+      "en": {
+        "title": "Seller VAT registration number is missing",
+        "meaning": "The seller party needs a non-empty cbc:CompanyID and a cac:TaxScheme with cbc:ID VAT inside cac:PartyTaxScheme.",
+        "fix": "Add <cac:PartyTaxScheme><cbc:CompanyID>399999999900003</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme> to the seller cac:Party."
+      },
+      "ar": {
+        "title": "الرقم الضريبي للبائع مفقود",
+        "meaning": "يحتاج طرف البائع إلى cbc:CompanyID غير فارغ وإلى cac:TaxScheme بالمعرف VAT داخل cac:PartyTaxScheme.",
+        "fix": "أضف <cac:PartyTaxScheme><cbc:CompanyID>399999999900003</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme> إلى cac:Party للبائع."
+      },
+      "before": "<cac:PartyTaxScheme>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:PartyTaxScheme>",
+      "after": "<cac:PartyTaxScheme>\n  <cbc:CompanyID>399999999900003</cbc:CompanyID>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:PartyTaxScheme>",
+      "keywords": {
+        "en": [
+          "seller VAT missing",
+          "BT-31 CompanyID"
+        ],
+        "ar": [
+          "الرقم الضريبي للبائع مفقود",
+          "رقم التسجيل في ضريبة القيمة المضافة"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-40",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "If it exists in the invoice, the seller VAT registration number (BT-31) must contain 15 digits. The first and the last digits are \"3\".",
+      "failsWhen": "not(matches(//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, '^[0-9]{15}$') and starts-with(//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, '3') and ends-with(//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, '3'))",
+      "assertTest": "matches(//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, '^[0-9]{15}$') and starts-with(//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, '3') and ends-with(//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, '3')",
+      "gates": [],
+      "context": "//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme[cbc:ID = 'VAT'][//cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID]",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-40.xml",
+      "en": {
+        "title": "Seller VAT number is invalid",
+        "meaning": "The seller cbc:CompanyID must be exactly 15 digits, and it must start and end with 3.",
+        "fix": "Use the 15-digit VAT number from the ZATCA certificate, for example 399999999900003. Remove spaces, dashes and letters.",
+        "executed": "The rule only runs when a CompanyID exists. If it is missing, BR-KSA-39 fires instead."
+      },
+      "ar": {
+        "title": "الرقم الضريبي للبائع غير صحيح",
+        "meaning": "يجب أن يتكون cbc:CompanyID للبائع من 15 رقماً بالضبط، ويبدأ وينتهي بالرقم 3.",
+        "fix": "استخدم الرقم الضريبي المكوّن من 15 رقماً كما في شهادة الهيئة، مثل 399999999900003. احذف المسافات والشرطات والحروف.",
+        "executed": "القاعدة تعمل فقط عند وجود CompanyID. إذا كان مفقوداً تظهر القاعدة BR-KSA-39 بدلاً منها."
+      },
+      "before": "<cbc:CompanyID>299999999900002</cbc:CompanyID>",
+      "after": "<cbc:CompanyID>399999999900003</cbc:CompanyID>",
+      "keywords": {
+        "en": [
+          "VAT number 15 digits",
+          "seller VAT invalid"
+        ],
+        "ar": [
+          "الرقم الضريبي 15 رقم",
+          "الرقم الضريبي غير صحيح"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-42",
+      "severity": "warning",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The buyer name (BT-44) must be present in the tax invoice and associated credit notes and debit notes (KSA-2, position 1 and 2 = 01).",
+      "failsWhen": "not((cac:PartyLegalEntity/cbc:RegistrationName) != '')",
+      "assertTest": "(cac:PartyLegalEntity/cbc:RegistrationName) != ''",
+      "gates": [
+        "boolean(//*[matches(@name, '01\\d{5}')])"
+      ],
+      "context": "cac:AccountingCustomerParty/cac:Party",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-42.xml",
+      "en": {
+        "title": "Standard invoice has no buyer name",
+        "meaning": "On a standard tax invoice (transaction code 01) the buyer party needs a non-empty cac:PartyLegalEntity/cbc:RegistrationName.",
+        "fix": "Add <cac:PartyLegalEntity><cbc:RegistrationName>Buyer Co.</cbc:RegistrationName></cac:PartyLegalEntity> to the buyer cac:Party.",
+        "executed": "The rule runs only for standard invoices and only when a buyer cac:Party exists."
+      },
+      "ar": {
+        "title": "الفاتورة الضريبية بدون اسم المشتري",
+        "meaning": "في الفاتورة الضريبية القياسية (رمز المعاملة 01) يحتاج طرف المشتري إلى cac:PartyLegalEntity/cbc:RegistrationName غير فارغ.",
+        "fix": "أضف <cac:PartyLegalEntity><cbc:RegistrationName>شركة المشتري</cbc:RegistrationName></cac:PartyLegalEntity> إلى cac:Party للمشتري.",
+        "executed": "تعمل القاعدة للفواتير الضريبية فقط وعند وجود cac:Party للمشتري."
+      },
+      "before": "<cac:AccountingCustomerParty><cac:Party>\n  <!-- no PartyLegalEntity -->",
+      "after": "<cac:AccountingCustomerParty><cac:Party>\n  <cac:PartyLegalEntity><cbc:RegistrationName>Buyer Co.</cbc:RegistrationName></cac:PartyLegalEntity>",
+      "keywords": {
+        "en": [
+          "buyer name missing",
+          "BT-44 RegistrationName"
+        ],
+        "ar": [
+          "اسم المشتري",
+          "اسم المشتري مفقود"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-52",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The line VAT amount (KSA-11) is mandatory for tax invoice and associated credit notes and debit notes (KSA-2, position 1 and 2 = 01).",
+      "failsWhen": "not(every $line in //cac:InvoiceLine satisfies exists($line/cac:TaxTotal/cbc:TaxAmount) and ($line/cac:TaxTotal/cbc:TaxAmount) != '')",
+      "assertTest": "every $line in //cac:InvoiceLine satisfies exists($line/cac:TaxTotal/cbc:TaxAmount) and ($line/cac:TaxTotal/cbc:TaxAmount) != ''",
+      "gates": [
+        "boolean(//*[matches(@name, '01\\d{5}')])"
+      ],
+      "context": "cbc:InvoiceTypeCode[substring(@name, 1, 2) = '01'] | cbc:InvoiceTypeCode[substring(@name, 1, 2) = '02']",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-52.xml",
+      "en": {
+        "title": "A line is missing its VAT amount",
+        "meaning": "On a standard invoice every cac:InvoiceLine needs cac:TaxTotal/cbc:TaxAmount.",
+        "fix": "Add <cac:TaxTotal><cbc:TaxAmount currencyID=\"SAR\">30.00</cbc:TaxAmount><cbc:RoundingAmount currencyID=\"SAR\">230.00</cbc:RoundingAmount></cac:TaxTotal> to the line. TaxAmount is the line VAT and RoundingAmount is line total with VAT.",
+        "executed": "Runs for standard invoices (transaction code 01). A single bad line is enough to fire it."
+      },
+      "ar": {
+        "title": "سطر بدون مبلغ ضريبة القيمة المضافة",
+        "meaning": "في الفاتورة الضريبية القياسية يحتاج كل cac:InvoiceLine إلى cac:TaxTotal/cbc:TaxAmount.",
+        "fix": "أضف <cac:TaxTotal><cbc:TaxAmount currencyID=\"SAR\">30.00</cbc:TaxAmount><cbc:RoundingAmount currencyID=\"SAR\">230.00</cbc:RoundingAmount></cac:TaxTotal> إلى السطر. TaxAmount هو ضريبة السطر وRoundingAmount هو إجمالي السطر شاملاً الضريبة.",
+        "executed": "تعمل للفواتير الضريبية القياسية (رمز المعاملة 01)، ويكفي سطر واحد خاطئ لتظهر."
+      },
+      "before": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:LineExtensionAmount currencyID=\"SAR\">200.00</cbc:LineExtensionAmount>\n  <!-- no cac:TaxTotal -->",
+      "after": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:LineExtensionAmount currencyID=\"SAR\">200.00</cbc:LineExtensionAmount>\n  <cac:TaxTotal><cbc:TaxAmount currencyID=\"SAR\">30.00</cbc:TaxAmount><cbc:RoundingAmount currencyID=\"SAR\">230.00</cbc:RoundingAmount></cac:TaxTotal>",
+      "keywords": {
+        "en": [
+          "line VAT amount",
+          "KSA-11 TaxAmount"
+        ],
+        "ar": [
+          "ضريبة السطر",
+          "مبلغ ضريبة السطر"
+        ]
+      }
+    },
+    {
+      "id": "BR-KSA-70",
+      "severity": "error",
+      "category": "KSA - business rules (BR-KSA)",
+      "officialText": "The invoice must contain Invoice Issue Time (KSA-25). This value should be in the format: hh:mm:ss for time expressed in local time (eg 19:20:30) or hh:mm:ssZ for time expressed in UTC (eg 19:20:30Z).\"The invoice must contain Invoice Issue Time (KSA-25). This value should be in the format: hh:mm:ss for time expressed in local time (eg 19:20:30) or hh:mm:ssZ for time expressed in UTC (eg 19:20:30Z).",
+      "failsWhen": "not(exists(cbc:IssueTime) and (cbc:IssueTime) != '' and (matches(cbc:IssueTime, '^([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$') or matches(cbc:IssueTime, '^([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])Z$')))",
+      "assertTest": "exists(cbc:IssueTime) and (cbc:IssueTime) != '' and (matches(cbc:IssueTime, '^([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$') or matches(cbc:IssueTime, '^([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])Z$'))",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "20210819_ZATCA_E-invoice_Validation_Rules.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-ksa-70.xml",
+      "en": {
+        "title": "Issue time is missing or in the wrong format",
+        "meaning": "cbc:IssueTime must exist and look like hh:mm:ss (local time) or hh:mm:ssZ (UTC).",
+        "fix": "Use 24-hour time with seconds, for example 19:20:30 or 19:20:30Z. No milliseconds, no time zone offset such as +03:00."
+      },
+      "ar": {
+        "title": "وقت إصدار الفاتورة مفقود أو بصيغة خاطئة",
+        "meaning": "يجب أن يوجد cbc:IssueTime بصيغة hh:mm:ss (وقت محلي) أو hh:mm:ssZ (توقيت UTC).",
+        "fix": "استخدم نظام 24 ساعة مع الثواني، مثل 19:20:30 أو 19:20:30Z. بدون أجزاء من الثانية وبدون إزاحة مثل +03:00."
+      },
+      "before": "<cbc:IssueTime>25:61:00</cbc:IssueTime>",
+      "after": "<cbc:IssueTime>10:15:00</cbc:IssueTime>",
+      "keywords": {
+        "en": [
+          "issue time format",
+          "IssueTime KSA-25"
+        ],
+        "ar": [
+          "وقت إصدار الفاتورة",
+          "صيغة وقت الفاتورة"
+        ]
+      }
+    },
+    {
+      "id": "BR-CO-10",
+      "severity": "warning",
+      "category": "Business rules - conditions (BR-CO)",
+      "officialText": "Sum of Invoice line net amount (BT-106) = Σ Invoice line net amount (BT-131).",
+      "failsWhen": "not((xs:decimal(cbc:LineExtensionAmount) = xs:decimal(round(sum(//(cac:InvoiceLine|cac:CreditNoteLine)/xs:decimal(cbc:LineExtensionAmount)) * 10 * 10) div 100)))",
+      "assertTest": "(xs:decimal(cbc:LineExtensionAmount) = xs:decimal(round(sum(//(cac:InvoiceLine|cac:CreditNoteLine)/xs:decimal(cbc:LineExtensionAmount)) * 10 * 10) div 100))",
+      "gates": [],
+      "context": "cac:LegalMonetaryTotal",
+      "sourceFile": "CEN-EN16931-UBL.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-co-10.xml",
+      "en": {
+        "title": "Sum of line amounts does not match the invoice total",
+        "meaning": "cac:LegalMonetaryTotal/cbc:LineExtensionAmount must equal the sum of every line's cbc:LineExtensionAmount, rounded to 2 decimals.",
+        "fix": "Recompute the sum of the line net amounts and write it into LineExtensionAmount. Check for lines that were added or removed after the totals were calculated."
+      },
+      "ar": {
+        "title": "مجموع السطور لا يطابق إجمالي الفاتورة",
+        "meaning": "يجب أن يساوي cac:LegalMonetaryTotal/cbc:LineExtensionAmount مجموع cbc:LineExtensionAmount في كل السطور، مقرباً إلى خانتين عشريتين.",
+        "fix": "أعد حساب مجموع صافي السطور واكتبه في LineExtensionAmount. تأكد من عدم إضافة أو حذف سطر بعد حساب الإجماليات."
+      },
+      "before": "<cbc:LineExtensionAmount currencyID=\"SAR\">190.00</cbc:LineExtensionAmount> <!-- lines sum to 200.00 -->",
+      "after": "<cbc:LineExtensionAmount currencyID=\"SAR\">200.00</cbc:LineExtensionAmount>",
+      "keywords": {
+        "en": [
+          "BR-CO-10 sum of line amounts",
+          "LineExtensionAmount mismatch"
+        ],
+        "ar": [
+          "BR-CO-10 مجموع السطور"
+        ]
+      }
+    },
+    {
+      "id": "BR-CO-14",
+      "severity": "error",
+      "category": "Business rules - conditions (BR-CO)",
+      "officialText": "Invoice total VAT amount (BT-110) = Σ VAT category tax amount (BT-117).",
+      "failsWhen": "not((xs:decimal(child::cbc:TaxAmount)= round((sum(cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)) * 10 * 10)) div 100) or not(cac:TaxSubtotal))",
+      "assertTest": "(xs:decimal(child::cbc:TaxAmount)= round((sum(cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)) * 10 * 10)) div 100) or not(cac:TaxSubtotal)",
+      "gates": [],
+      "context": "/ubl:Invoice/cac:TaxTotal | /cn:CreditNote/cac:TaxTotal",
+      "sourceFile": "CEN-EN16931-UBL.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-co-14.xml",
+      "en": {
+        "title": "Total VAT does not match the VAT breakdown",
+        "meaning": "The TaxAmount of a cac:TaxTotal that has subtotals must equal the sum of its cac:TaxSubtotal amounts.",
+        "fix": "Set cac:TaxTotal/cbc:TaxAmount to the sum of the TaxSubtotal tax amounts (one per VAT category)."
+      },
+      "ar": {
+        "title": "إجمالي الضريبة لا يطابق تفصيل الضريبة",
+        "meaning": "يجب أن يساوي cbc:TaxAmount في cac:TaxTotal الذي يحتوي تفصيلاً مجموع مبالغ cac:TaxSubtotal فيه.",
+        "fix": "اجعل cac:TaxTotal/cbc:TaxAmount يساوي مجموع مبالغ الضريبة في TaxSubtotal (واحد لكل فئة ضريبية)."
+      },
+      "before": "<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"SAR\">20.00</cbc:TaxAmount>\n  <cac:TaxSubtotal>… <cbc:TaxAmount currencyID=\"SAR\">30.00</cbc:TaxAmount> …",
+      "after": "<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"SAR\">30.00</cbc:TaxAmount>\n  <cac:TaxSubtotal>… <cbc:TaxAmount currencyID=\"SAR\">30.00</cbc:TaxAmount> …",
+      "keywords": {
+        "en": [
+          "BR-CO-14 tax total",
+          "TaxAmount subtotal mismatch"
+        ],
+        "ar": [
+          "BR-CO-14 إجمالي الضريبة"
+        ]
+      }
+    },
+    {
+      "id": "BR-CO-15",
+      "severity": "error",
+      "category": "Business rules - conditions (BR-CO)",
+      "officialText": "Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110).",
+      "failsWhen": "not(every $Currency in cbc:DocumentCurrencyCode satisfies (count(cac:TaxTotal/xs:decimal(cbc:TaxAmount[@currencyID=$Currency])) >= 1) and (cac:LegalMonetaryTotal/xs:decimal(cbc:TaxInclusiveAmount) = round( (cac:LegalMonetaryTotal/xs:decimal(cbc:TaxExclusiveAmount) + sum(cac:TaxTotal/cac:TaxSubtotal/xs:decimal(cbc:TaxAmount))) * 10 * 10) div 100))",
+      "assertTest": "every $Currency in cbc:DocumentCurrencyCode satisfies (count(cac:TaxTotal/xs:decimal(cbc:TaxAmount[@currencyID=$Currency])) >= 1) and (cac:LegalMonetaryTotal/xs:decimal(cbc:TaxInclusiveAmount) = round( (cac:LegalMonetaryTotal/xs:decimal(cbc:TaxExclusiveAmount) + sum(cac:TaxTotal/cac:TaxSubtotal/xs:decimal(cbc:TaxAmount))) * 10 * 10) div 100)",
+      "gates": [],
+      "context": "/ubl:Invoice | /cn:CreditNote",
+      "sourceFile": "CEN-EN16931-UBL.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-co-15.xml",
+      "en": {
+        "title": "Total with VAT does not equal total without VAT plus VAT",
+        "meaning": "cbc:TaxInclusiveAmount must equal cbc:TaxExclusiveAmount plus the sum of the VAT subtotals, and a cac:TaxTotal must exist in the document currency.",
+        "fix": "Recompute TaxInclusiveAmount = TaxExclusiveAmount + VAT. Make sure the cbc:TaxAmount currencyID matches cbc:DocumentCurrencyCode."
+      },
+      "ar": {
+        "title": "الإجمالي شاملاً الضريبة لا يساوي الإجمالي دونها زائد الضريبة",
+        "meaning": "يجب أن يساوي cbc:TaxInclusiveAmount قيمة cbc:TaxExclusiveAmount زائد مجموع تفصيل الضريبة، ويجب وجود cac:TaxTotal بعملة المستند.",
+        "fix": "أعد حساب TaxInclusiveAmount = TaxExclusiveAmount + الضريبة. وتأكد أن currencyID في cbc:TaxAmount يطابق cbc:DocumentCurrencyCode."
+      },
+      "before": "<cbc:TaxExclusiveAmount currencyID=\"SAR\">200.00</cbc:TaxExclusiveAmount>\n<cbc:TaxInclusiveAmount currencyID=\"SAR\">225.00</cbc:TaxInclusiveAmount> <!-- VAT is 30.00 -->",
+      "after": "<cbc:TaxExclusiveAmount currencyID=\"SAR\">200.00</cbc:TaxExclusiveAmount>\n<cbc:TaxInclusiveAmount currencyID=\"SAR\">230.00</cbc:TaxInclusiveAmount>",
+      "keywords": {
+        "en": [
+          "BR-CO-15 tax inclusive amount",
+          "TaxInclusiveAmount mismatch"
+        ],
+        "ar": [
+          "BR-CO-15 الإجمالي شامل الضريبة"
+        ]
+      }
+    },
+    {
+      "id": "BR-CO-16",
+      "severity": "warning",
+      "category": "Business rules - conditions (BR-CO)",
+      "officialText": "Amount due for payment (BT-115) = Invoice total amount with VAT (BT-112) -Pre-Paid amount (BT-113) + Rounding amount (BT-114).",
+      "failsWhen": "not(( not(exists(cbc:PayableRoundingAmount)) and (xs:decimal(cbc:PayableAmount) = (round((xs:decimal(cbc:TaxInclusiveAmount) - xs:decimal(cbc:PrepaidAmount)) * 10 * 10) div 100))) or (not(exists(cbc:PrepaidAmount)) and not(exists(cbc:PayableRoundingAmount)) and xs:decimal(cbc:PayableAmount) = xs:decimal(cbc:TaxInclusiveAmount)) or (exists(cbc:PrepaidAmount) and exists(cbc:PayableRoundingAmount) and ((round((xs:decimal(cbc:PayableAmount) - xs:decimal(cbc:PayableRoundingAmount)) * 10 * 10) div 100) = (round((xs:decimal(cbc:TaxInclusiveAmount) - xs:decimal(cbc:PrepaidAmount)) * 10 * 10) div 100))) or (not(exists(cbc:PrepaidAmount)) and exists(cbc:PayableRoundingAmount) and ((round((xs:decimal(cbc:PayableAmount) - xs:decimal(cbc:PayableRoundingAmount)) * 10 * 10) div 100) = xs:decimal(cbc:TaxInclusiveAmount))))",
+      "assertTest": "(exists(cbc:PrepaidAmount) and not(exists(cbc:PayableRoundingAmount)) and (xs:decimal(cbc:PayableAmount) = (round((xs:decimal(cbc:TaxInclusiveAmount) - xs:decimal(cbc:PrepaidAmount)) * 10 * 10) div 100))) or (not(exists(cbc:PrepaidAmount)) and not(exists(cbc:PayableRoundingAmount)) and xs:decimal(cbc:PayableAmount) = xs:decimal(cbc:TaxInclusiveAmount)) or (exists(cbc:PrepaidAmount) and exists(cbc:PayableRoundingAmount) and ((round((xs:decimal(cbc:PayableAmount) - xs:decimal(cbc:PayableRoundingAmount)) * 10 * 10) div 100) = (round((xs:decimal(cbc:TaxInclusiveAmount) - xs:decimal(cbc:PrepaidAmount)) * 10 * 10) div 100))) or (not(exists(cbc:PrepaidAmount)) and exists(cbc:PayableRoundingAmount) and ((round((xs:decimal(cbc:PayableAmount) - xs:decimal(cbc:PayableRoundingAmount)) * 10 * 10) div 100) = xs:decimal(cbc:TaxInclusiveAmount)))",
+      "gates": [],
+      "context": "cac:LegalMonetaryTotal",
+      "sourceFile": "CEN-EN16931-UBL.xsl",
+      "specUrl": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/ComplianceEnablementToolbox/Pages/DownloadSDK.aspx",
+      "sample": "data/broken/br-co-16.xml",
+      "en": {
+        "title": "Amount due does not match the total with VAT",
+        "meaning": "cbc:PayableAmount must equal TaxInclusiveAmount minus PrepaidAmount plus PayableRoundingAmount (those two default to 0).",
+        "fix": "Recompute PayableAmount. If a prepayment was taken, include it in PrepaidAmount and subtract it."
+      },
+      "ar": {
+        "title": "المبلغ المستحق لا يطابق الإجمالي شاملاً الضريبة",
+        "meaning": "يجب أن يساوي cbc:PayableAmount قيمة TaxInclusiveAmount ناقص PrepaidAmount زائد PayableRoundingAmount (وكلاهما صفر إذا غاب).",
+        "fix": "أعد حساب PayableAmount. إذا وُجدت دفعة مقدمة فضعها في PrepaidAmount واطرحها."
+      },
+      "before": "<cbc:PayableAmount currencyID=\"SAR\">200.00</cbc:PayableAmount> <!-- total with VAT is 230.00 -->",
+      "after": "<cbc:PayableAmount currencyID=\"SAR\">230.00</cbc:PayableAmount>",
+      "keywords": {
+        "en": [
+          "BR-CO-16 payable amount",
+          "PayableAmount mismatch"
+        ],
+        "ar": [
+          "BR-CO-16 المبلغ المستحق"
+        ]
+      }
+    }
+  ]
+}

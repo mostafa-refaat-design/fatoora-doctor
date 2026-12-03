@@ -1,0 +1,13 @@
+{
+  "name": "fatoora-check",
+  "version": "0.1.0",
+  "description": "Free ZATCA e-invoice validator CLI. Explains every failed rule in Arabic and English. Runs locally, nothing is uploaded.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "fatoora-check": "dist/fatoora.js" },
+  "files": ["dist", "README.md"],
+  "engines": { "node": ">=18" },
+  "keywords": ["zatca", "fatoora", "e-invoice", "saudi", "validator", "ubl", "phase-2", "فاتورة"],
+  "repository": { "type": "git", "url": "git+https://github.com/mostafa-refaat-design/fatoora-doctor.git" },
+  "homepage": "https://mostafa-refaat-design.github.io/fatoora-doctor/"
+}

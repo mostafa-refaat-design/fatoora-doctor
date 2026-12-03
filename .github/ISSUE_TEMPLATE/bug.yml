@@ -1,0 +1,7 @@
+name: Wrong result
+description: The validator passed or failed an invoice the ZATCA SDK treats differently
+body:
+  - type: input
+    attributes: { label: Rule code, placeholder: BR-KSA-40 }
+  - type: textarea
+    attributes: { label: What happened and what the SDK says, description: "Do not paste real customer data. A minimal invented XML is best." }
