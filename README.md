@@ -62,7 +62,23 @@ node packages/cli/dist/fatoora.js invoice.xml --json     # for CI
 node packages/cli/dist/fatoora.js qr invoice.xml         # decode QR and compare with the invoice
 node packages/cli/dist/fatoora.js chain ./invoices       # PIH chain and ICV order
 node packages/cli/dist/fatoora.js explain BR-KSA-40 --lang ar
+node packages/cli/dist/fatoora.js eta invoice.json        # Egypt ETA, Invoice document version 1.0
 ```
+
+## Egypt ETA
+The same engine has an Egypt module for the ETA Invoice document, version 1.0: 22 rules over the
+issuer, receiver, lines, totals and the issuer signature. The document is JSON, not XML.
+
+```bash
+fatoora-check eta invoice.json          # human output, exit 1 on any error
+fatoora-check eta invoice.json --lang ar
+fatoora-check eta invoice.json --json
+```
+
+Rules and field names come from ETA's published Invoice v1.0 document page
+(https://sdk.invoicing.eta.gov.eg/documents/invoice-v1-0/), saved verbatim in `docs/eta/invoice-v1.0-source.md`.
+The site section is at `/masr/` (Arabic) and `/en/egypt/` (English), one page per rule.
+Validation only: this does not sign, obtain a CSID, or submit anything to ETA. Not affiliated with ETA.
 
 ## Develop
 ```bash
@@ -74,6 +90,6 @@ npm run extract && npm run rules   # needs the SDK XSL files in packages/rules-d
 Layout: `packages/core` (engine, browser-safe), `packages/rules-data`, `packages/cli`, `packages/skill`, `apps/web`, `data/`.
 
 ## Not covered yet
-Signature (XAdES) checks, cryptographic stamp rules, the other ~220 SDK rules, Egypt ETA. Contributions welcome: see `docs/CONTRIBUTING.md`.
+Signature (XAdES) checks, cryptographic stamp rules, the other ~220 ZATCA SDK rules, ETA document types other than Invoice v1.0 (credit and debit notes), ETA signing and submission. Contributions welcome: see `docs/CONTRIBUTING.md`.
 
 MIT. Not affiliated with ZATCA. Best-effort validation, not a certification.

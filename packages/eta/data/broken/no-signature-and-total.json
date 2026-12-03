@@ -1,0 +1,87 @@
+{
+  "issuer": {
+    "type": "B",
+    "id": "10201020102",
+    "name": "شركة النيل للتوريدات",
+    "address": {
+      "branchId": "1234",
+      "country": "EG",
+      "governate": "Giza Governorate",
+      "regionCity": "Dokki",
+      "street": "17 Nabil Al Wakad",
+      "buildingNumber": "17"
+    }
+  },
+  "receiver": {
+    "type": "B",
+    "id": "20401020103",
+    "name": "Cairo Trading Co.",
+    "address": {
+      "country": "EG",
+      "governate": "Cairo Governorate",
+      "regionCity": "Nasr City",
+      "street": "5 Abbas El Akkad",
+      "buildingNumber": "5"
+    }
+  },
+  "documentType": "i",
+  "documentTypeVersion": "1.0",
+  "dateTimeIssued": "2026-12-01T09:15:00Z",
+  "taxpayerActivityCode": "46201",
+  "internalId": "INV-2026-0001",
+  "invoiceLines": [
+    {
+      "description": "ورق طباعة A4",
+      "itemType": "GS1",
+      "itemCode": "10003752",
+      "unitType": "EA",
+      "quantity": 2,
+      "unitValue": {
+        "currencySold": "EGP",
+        "amountEGP": 100
+      },
+      "salesTotal": 200,
+      "total": 200,
+      "netTotal": 200,
+      "taxableItems": [
+        {
+          "taxType": "T1",
+          "amount": 28,
+          "rate": 14
+        }
+      ]
+    },
+    {
+      "description": "خدمة تركيب",
+      "itemType": "EGS",
+      "itemCode": "EG-9931",
+      "unitType": "EA",
+      "quantity": 1,
+      "unitValue": {
+        "currencySold": "EGP",
+        "amountEGP": 50
+      },
+      "salesTotal": 50,
+      "total": 50,
+      "netTotal": 50,
+      "taxableItems": [
+        {
+          "taxType": "T1",
+          "amount": 7,
+          "rate": 14
+        }
+      ]
+    }
+  ],
+  "totalSalesAmount": 250,
+  "totalDiscountAmount": 0,
+  "netAmount": 250,
+  "taxTotals": [
+    {
+      "taxType": "T1",
+      "amount": 35
+    }
+  ],
+  "totalAmount": 999,
+  "signatures": []
+}

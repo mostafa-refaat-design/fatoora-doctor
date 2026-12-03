@@ -2,7 +2,7 @@
 // exactly the rule it targets. Run with: node --test tests/eta.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { validateEta } from '../packages/eta/src/index.ts';
 
 const valid = () => JSON.parse(readFileSync(new URL('../packages/eta/data/valid/invoice.json', import.meta.url), 'utf8'));
@@ -147,4 +147,27 @@ test('the Arabic and English text is present on every finding', () => {
   d.signatures = [];
   const f = validateEta(d, { now }).findings[0];
   assert.ok(f.en.title && f.en.fix && f.ar.title && f.ar.fix);
+});
+
+test('the sample folders are honest: valid files pass, broken files fail', () => {
+  const dir = (p: string) => new URL(`../packages/eta/data/${p}/`, import.meta.url);
+  for (const name of readdirSync(dir('valid'))) {
+    const doc = JSON.parse(readFileSync(new URL(name, dir('valid')), 'utf8'));
+    const r = validateEta(doc, { now });
+    assert.equal(r.ok, true, `${name} is in valid/ but reports ${codes(doc).join(', ')}`);
+  }
+  for (const name of readdirSync(dir('broken'))) {
+    const doc = JSON.parse(readFileSync(new URL(name, dir('broken')), 'utf8'));
+    const r = validateEta(doc, { now });
+    assert.equal(r.ok, false, `${name} is in broken/ but passes`);
+    assert.ok(r.findings.length > 0);
+  }
+});
+
+test('each rule break trips exactly its own rule', async () => {
+  const { ETA_BREAKS } = await import('../packages/eta/data/breaks.mjs');
+  for (const [code, b] of Object.entries(ETA_BREAKS)) {
+    const doc = b.mutate(valid());
+    assert.deepEqual(codes(doc), [code], `${code} break produced ${codes(doc).join(', ') || 'nothing'}`);
+  }
 });

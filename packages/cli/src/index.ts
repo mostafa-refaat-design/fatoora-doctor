@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { validate, decodeTlv, chainCheck, parseXml, kids, text, norm, val, SPEC_VERSION, allRules, documentedCodes, type Finding } from '../../core/src/index.ts';
 import rules from '../../rules-data/rules.json' with { type: 'json' };
+import { validateEta } from '../../eta/src/index.ts';
 
 const argv = process.argv.slice(2);
 const flag = (n: string) => { const i = argv.indexOf(n); if (i < 0) return false; argv.splice(i, 1); return true; };
@@ -22,6 +23,7 @@ Free ZATCA e-invoice validator. Runs locally. Nothing is uploaded.
   fatoora-check chain <dir | files...>         verify the PIH chain and ICV order (files in order, names sorted)
   fatoora-check explain <BR-KSA-40>            what a rule means and how to fix it
   fatoora-check rules                          list the documented rules
+  fatoora-check eta <invoice.json>             validate an Egypt ETA document (JSON, Invoice v1.0)
 
 Options: --lang en|ar|both (default en)   --today YYYY-MM-DD   --json
 Not affiliated with ZATCA. Best-effort check against the published SDK rules, not a certification.
@@ -48,6 +50,28 @@ function main(): number {
   if (cmd === 'onboard' || cmd === 'submit' || cmd === 'fix' || cmd === 'sign') {
     console.error(`"${cmd}" is not in this version. This release is validation only (check, qr, chain, explain).`);
     return 2;
+  }
+  if (cmd === 'eta') {
+    const file = argv[1];
+    if (!file) { console.error('usage: fatoora-check eta invoice.json [--lang en|ar|both] [--json]'); return 1; }
+    let doc: unknown;
+    try { doc = JSON.parse(readFileSync(file, 'utf8')); } catch (e) {
+      console.error(`${file}: not valid JSON (${(e as Error).message})`);
+      return 1;
+    }
+    const r = validateEta(doc, today ? { now: new Date(today) } : {});
+    if (json) { console.log(JSON.stringify(r, null, 2)); return r.ok ? 0 : 1; }
+    const label = r.ok ? c(32, 'PASS') : c(31, 'FAIL');
+    const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    console.log(`${c(1, file)}  ${label}  ${pl(r.errors, 'error', 'errors')}, ${pl(r.warnings, 'warning', 'warnings')}  (ETA ${r.documentTypeVersion ?? '?'})`);
+    for (const f of r.findings) {
+      const tag = f.severity === 'error' ? c(31, 'ERROR  ') : c(33, 'WARNING');
+      console.log(`\n${tag} ${c(1, f.code)}  ${lang === 'ar' ? f.ar.title : f.en.title}`);
+      if (f.path) console.log(`        field: ${f.path}${f.value !== undefined ? `  (value: ${f.value})` : ''}`);
+      if (lang !== 'ar') console.log(`        fix:   ${f.en.fix}`);
+      if (lang !== 'en') console.log(`        الحل: ${f.ar.fix}`);
+    }
+    return r.ok ? 0 : 1;
   }
   if (cmd === 'rules') {
     for (const r of rules.rules) console.log(`${r.id.padEnd(10)} ${r.severity.padEnd(8)} ${r.en.title}`);
