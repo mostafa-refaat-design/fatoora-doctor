@@ -6,13 +6,14 @@ if (root) {
   const lang = (root.dataset.lang as 'ar' | 'en') || 'en';
   const base = root.dataset.base || '/';
   const T = {
-    en: { ok: 'No errors found', fail: 'Rejected', warn: 'warning(s)', err: 'error(s)', field: 'Field', value: 'Value', fix: 'Fix', note: 'SDK note', more: 'Full explanation', empty: 'Paste an invoice XML or choose a file.', sdk: 'Checked against ZATCA SDK rules', sample: 'Load a broken sample' },
-    ar: { ok: 'لا توجد أخطاء', fail: 'مرفوضة', warn: 'تحذير', err: 'خطأ', field: 'الحقل', value: 'القيمة', fix: 'الحل', note: 'ملاحظة عن الـ SDK', more: 'الشرح الكامل', empty: 'الصق ملف XML للفاتورة أو اختر ملفاً.', sdk: 'الفحص وفق قواعد SDK من الهيئة', sample: 'حمّل عينة بها خطأ' },
+    en: { ok: 'No errors found', fail: 'Rejected', warn: 'warning', warns: 'warnings', err: 'error', errs: 'errors', field: 'Field', value: 'Value', fix: 'Fix', note: 'SDK note', more: 'Full explanation', empty: 'Paste an invoice XML or choose a file.', sdk: 'Checked against ZATCA SDK rules', sample: 'Load a broken sample' },
+    ar: { ok: 'لا توجد أخطاء', fail: 'مرفوضة', warn: 'تحذير', warns: 'تحذيرات', err: 'خطأ', errs: 'أخطاء', field: 'الحقل', value: 'القيمة', fix: 'الحل', note: 'ملاحظة عن الـ SDK', more: 'الشرح الكامل', empty: 'الصق ملف XML للفاتورة أو اختر ملفاً.', sdk: 'الفحص وفق قواعد SDK من الهيئة', sample: 'حمّل عينة بها خطأ' },
   }[lang];
   const ta = root.querySelector('textarea') as HTMLTextAreaElement;
   const out = root.querySelector('.results') as HTMLElement;
   const file = root.querySelector('input[type=file]') as HTMLInputElement;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const page = (f: Finding) => (lang === 'ar' ? `${base}akhta/${f.code}/` : `${base}en/errors/${f.code}/`);
 
   const render = () => {
@@ -21,7 +22,7 @@ if (root) {
     const r = validate(xml);
     const head = r.ok && !r.warnings
       ? `<div class="banner ok">✓ ${T.ok}</div>`
-      : `<div class="banner ${r.ok ? 'warn' : 'bad'}">${r.ok ? '' : T.fail + ' · '}${r.errors} ${T.err} · ${r.warnings} ${T.warn}</div>`;
+      : `<div class="banner ${r.ok ? 'warn' : 'bad'}">${r.ok ? '' : T.fail + ' · '}${plural(r.errors, T.err, T.errs)} · ${plural(r.warnings, T.warn, T.warns)}</div>`;
     const items = r.findings.map((f) => {
       const t = f[lang];
       const known = f.pageEn !== '';
