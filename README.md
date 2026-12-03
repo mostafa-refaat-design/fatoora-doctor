@@ -4,7 +4,7 @@
 
 - 🔎 **الفاحص المجاني:** https://mostafa-refaat-design.github.io/fatoora-doctor/check/
 - 📖 **شرح كل كود:** https://mostafa-refaat-design.github.io/fatoora-doctor/akhta/
-- ⌨️ **سطر أوامر:** `npx fatoora-check invoice.xml` (بعد النشر على npm، حالياً شغّله من المصدر)
+- ⌨️ **سطر أوامر:** نزّل الحزمة من صفحة الإصدارات: https://github.com/mostafa-refaat-design/fatoora-doctor/releases/latest
 - 🤖 **سكيل للأيجنت** (Claude Code وCursor وغيرهم): `packages/skill`
 
 > الإصدار الحالي للفحص فقط. التوقيع والتسجيل (CSID) والإرسال غير موجودين في هذا الإصدار.
@@ -39,6 +39,22 @@ The text ZATCA publishes and the condition the SDK executes sometimes differ. Th
 Each rule page shows the executed condition and these notes. See `NOTICE.md` for provenance.
 
 ## CLI
+
+Install from the release (no npm registry needed):
+```bash
+curl -LO https://github.com/mostafa-refaat-design/fatoora-doctor/releases/download/v0.1.0/fatoora-check-0.1.0.tgz
+npm install -g ./fatoora-check-0.1.0.tgz
+fatoora-check invoice.xml
+```
+Or unpack it and run it with no install at all:
+```bash
+tar -xzf fatoora-check-0.1.0.tgz
+node package/dist/fatoora.js invoice.xml --lang ar
+```
+
+> **Note on npm:** the name `fatoora-check` on the npm registry is currently a placeholder stub published while we sorted out two-factor authentication, not this CLI. Do not install it from the registry; use the release tarball above. The package metadata and code here are ready, and publishing resumes when the account can publish.
+
+From source:
 ```bash
 npm install && npm run build:cli
 node packages/cli/dist/fatoora.js invoice.xml            # human output, exit 1 on error
