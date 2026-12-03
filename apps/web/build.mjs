@@ -1,5 +1,6 @@
 // Static site generator: Arabic (default) and English pages, one page per documented rule.
 import { build } from 'esbuild';
+import { guides } from './src/guides.mjs';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 
 const here = new URL('.', import.meta.url).pathname;
@@ -21,7 +22,7 @@ const urls = [];
 const L = {
   ar: {
     dir: 'rtl', name: 'فاتورة دكتور', other: 'English', tagline: 'افهم سبب رفض فاتورتك الإلكترونية',
-    home: 'الرئيسية', check: 'افحص فاتورة', errors: 'كل الأكواد', github: 'GitHub',
+    home: 'الرئيسية', check: 'افحص فاتورة', errors: 'كل الأكواد', guide: 'شرح', guides: 'الشروح', github: 'GitHub',
     privacy: 'الفحص يتم بالكامل داخل المتصفح. الملف لا يُرفع ولا يخرج من جهازك.',
     disclaimer: 'غير تابع لهيئة الزكاة والضريبة والجمارك، وليس حلاً معتمداً. الفحص بأفضل جهد وفق قواعد الـ SDK المنشورة (الإصدار ' + data.specVersion + ') ولا يضمن قبول الهيئة للفاتورة.',
     run: 'افحص', clear: 'مسح', file: 'أو اختر ملف XML', samples: 'جرّب عينة', official: 'النص الرسمي من الهيئة (بالإنجليزية)', meaning: 'ما معنى الخطأ', fix: 'كيف تصلحه', before: 'قبل', after: 'بعد', note: 'ملاحظة: ما ينفذه الـ SDK فعلياً', cond: 'الشرط الذي ينفذه الـ SDK (تفشل القاعدة عندما يكون صحيحاً)', sample: 'نزّل عينة تعيد هذا الخطأ', try: 'جرّب العينة هنا', err: 'خطأ يرفض الفاتورة', warn: 'تحذير تُقبل معه الفاتورة', try2: 'الفحص جاهز بالعينة المكسورة، عدّل الـ XML وأعد الفحص:',
@@ -29,7 +30,7 @@ const L = {
   },
   en: {
     dir: 'ltr', name: 'Fatoora Doctor', other: 'العربية', tagline: 'Find out why your ZATCA e-invoice was rejected',
-    home: 'Home', check: 'Validate', errors: 'All codes', github: 'Source on GitHub',
+    home: 'Home', check: 'Validate', errors: 'All codes', guide: 'Guides', guides: 'Guides', github: 'Source on GitHub',
     privacy: 'Runs entirely in your browser. Your file is never uploaded.',
     disclaimer: 'Not affiliated with ZATCA and not a certified solution. Best-effort check against the published SDK rules (version ' + data.specVersion + '). It does not guarantee ZATCA will accept an invoice.',
     run: 'Validate', clear: 'Clear', file: 'or choose an XML file', samples: 'Try a sample', official: 'Official text from ZATCA', meaning: 'What it means', fix: 'How to fix it', before: 'Before', after: 'After', note: 'What the SDK actually executes', cond: 'Condition the SDK executes (the rule fails when this is true)', sample: 'Download a sample that reproduces it', try: 'Try the sample here', err: 'Error, the invoice is rejected', warn: 'Warning, the invoice is still accepted', try2: 'The validator is loaded with the broken sample. Edit the XML and run it again:',
@@ -37,7 +38,7 @@ const L = {
   },
 };
 const P = { ar: (p = '') => BASE + p, en: (p = '') => BASE + 'en/' + p };
-const loc = { ar: { home: '', check: 'check/', list: 'akhta/', rule: (id) => `akhta/${id}/` }, en: { home: 'en/', check: 'en/check/', list: 'en/errors/', rule: (id) => `en/errors/${id}/` } };
+const loc = { ar: { home: '', check: 'check/', list: 'akhta/', guideIndex: 'dalil/', guide: (s) => `dalil/${s}/`, rule: (id) => `akhta/${id}/` }, en: { home: 'en/', check: 'en/check/', list: 'en/errors/', guideIndex: 'en/guides/', guide: (s) => `en/guides/${s}/`, rule: (id) => `en/errors/${id}/` } };
 
 function layout(lang, { title, desc, path, altPath, body, jsonld = [] }) {
   const t = L[lang], o = lang === 'ar' ? 'en' : 'ar';
@@ -53,7 +54,7 @@ function layout(lang, { title, desc, path, altPath, body, jsonld = [] }) {
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head><body>
 <header><a class="brand" href="${BASE}${loc[lang].home}">🩺 ${t.name}</a>
-<nav><a href="${BASE}${loc[lang].check}">${t.check}</a><a href="${BASE}${loc[lang].list}">${t.errors}</a><a href="${REPO}">${t.github}</a><a href="${BASE}${altPath}" hreflang="${o}">${t.other}</a></nav></header>
+<nav><a href="${BASE}${loc[lang].check}">${t.check}</a><a href="${BASE}${loc[lang].list}">${t.errors}</a><a href="${BASE}${loc[lang].guideIndex}">${t.guide}</a><a href="${REPO}">${t.github}</a><a href="${BASE}${altPath}" hreflang="${o}">${t.other}</a></nav></header>
 <main>${body}</main>
 <footer><p>${t.disclaimer}</p><p>MIT · <a href="${REPO}">GitHub</a></p></footer>
 </body></html>`;
@@ -78,6 +79,7 @@ for (const lang of ['ar', 'en']) {
     path: loc[lang].home, altPath: loc[lang === 'ar' ? 'en' : 'ar'].home,
     body: `<h1>${t.tagline}</h1><p class="lead">${isAr ? 'الصق الـ XML هنا واعرف بالظبط أي قاعدة كسرتها وإزاي تصلحها، بالعربي والإنجليزي، من غير تسجيل.' : 'Paste the XML. Get the rule, what it means and the fix, in Arabic and English. No signup.'}</p>${island(lang)}
 <h2>${isAr ? 'الأكواد الموثقة' : 'Documented rules'}</h2>${table(lang)}
+<h2>${isAr ? 'شروح' : 'Guides'}</h2>${isAr ? '<ul><li><a href="' + BASE + 'dalil/marhalatan/">المرحلتان: الإصدار والربط، والخلاص والإبلاغ</a></li><li><a href="' + BASE + 'dalil/asbab-alrafd/">أشهر أسباب الرفض وإزاي تصلحها</a></li><li><a href="' + BASE + 'dalil/hash-wa-qr/">الهاش والـ QR والـ ICV</a></li></ul>' : '<ul><li><a href="' + BASE + 'en/guides/marhalatan/">The two phases: clearance and reporting</a></li><li><a href="' + BASE + 'en/guides/asbab-alrafd/">The most common rejection causes</a></li><li><a href="' + BASE + 'en/guides/hash-wa-qr/">The hash, the QR and the ICV</a></li></ul>'}
 <h2>${isAr ? 'سطر الأوامر' : 'Command line'}</h2><pre><code>npx fatoora-check invoice.xml
 npx fatoora-check invoice.xml --json
 npx fatoora-check qr invoice.xml
@@ -95,6 +97,23 @@ npx fatoora-check chain ./invoices</code></pre>
     title: (isAr ? 'أكواد أخطاء ZATCA وحلولها | ' : 'ZATCA error codes and fixes | ') + t.name, desc: isAr ? 'شرح أكواد رفض الفواتير الإلكترونية BR-KSA وحلولها.' : 'Plain-language explanations and fixes for ZATCA BR-KSA rejection codes.',
     path: loc[lang].list, altPath: loc[lang === 'ar' ? 'en' : 'ar'].list, body: `<h1>${t.errors}</h1>${table(lang)}`,
   }));
+  // guides
+  const gBody = (g) => g[lang].body.replaceAll('__BASE__', BASE).replace(/__RULE_([A-Z0-9-]+)__/g, (_m, id) => loc[lang].rule(id));
+  const gList = (inner) => `<ul class="cards">${guides.map((g) => `<li><a href="${BASE}${loc[lang].guide(g.slug)}">${esc(g[lang].title)}</a><p class="muted">${esc(g[lang].desc)}</p></li>`).join('')}</ul>`;
+  w(lang === 'ar' ? 'dalil/index.html' : 'en/guides/index.html', layout(lang, {
+    title: (isAr ? 'شروح الفاتورة الإلكترونية | ' : 'E-invoicing guides | ') + t.name,
+    desc: isAr ? 'شروح عملية للفاتورة الإلكترونية السعودية: المراحل والخلاص والإبلاغ، أسباب الرفض، والهاش والـ QR.' : 'Practical guides to Saudi e-invoicing: phases, clearance and reporting, rejection causes, the hash and the QR.',
+    path: loc[lang].guideIndex, altPath: loc[lang === 'ar' ? 'en' : 'ar'].guideIndex,
+    body: `<h1>${t.guides}</h1><p class="lead">${isAr ? 'ثلاثة شروح تشرح ما يحيط بالقواعد: المراحل، أسباب الرفض، والهاش والـ QR.' : 'Three guides to the ground around the rules: the phases, the rejection causes, the hash and the QR.'}</p>${gList()}`,
+  }));
+  for (const g of guides) {
+    w(loc[lang].guide(g.slug) + 'index.html', layout(lang, {
+      title: `${g[lang].title} | ${t.name}`, desc: g[lang].desc,
+      path: loc[lang].guide(g.slug), altPath: loc[lang === 'ar' ? 'en' : 'ar'].guide(g.slug),
+      body: `<p class="muted"><a href="${BASE}${loc[lang].guideIndex}">← ${t.guides}</a></p><h1>${esc(g[lang].title)}</h1>${gBody(g)}`,
+      jsonld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: g[lang].title, description: g[lang].desc, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: t.name } }],
+    }));
+  }
   // rule pages
   for (const r of rules) {
     const sample = readFileSync(repo + r.sample, 'utf8');

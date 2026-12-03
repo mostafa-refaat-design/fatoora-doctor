@@ -4,3 +4,4 @@ packages/rules-data/sdk-3.4.8/
 .fatoora/
 *.pem
 *.key
+*.tgz

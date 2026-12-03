@@ -107,7 +107,8 @@ function main(): number {
     const r = validate(xml, { today });
     all.push({ file: f, ...r });
     if (!json) {
-      console.log(`${c(1, f)}  ${r.ok ? c(32, 'PASS') : c(31, 'FAIL')}  ${r.errors} error(s), ${r.warnings} warning(s)`);
+      const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+      console.log(`${c(1, f)}  ${r.ok ? c(32, 'PASS') : c(31, 'FAIL')}  ${pl(r.errors, 'error', 'errors')}, ${pl(r.warnings, 'warning', 'warnings')}`);
       for (const x of r.findings) console.log(show(x));
       if (r.findings.length) console.log('');
     }
