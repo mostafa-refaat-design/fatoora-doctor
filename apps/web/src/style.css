@@ -122,9 +122,25 @@ footer p{margin:0 0 var(--s2);max-width:72ch}
   main{padding-block:var(--s6) var(--s7)}
   h2{margin-top:var(--s7)}
   .cols{grid-template-columns:1fr}
-  header nav{gap:var(--s4)}
-  header nav a{font-size:.875rem}
+  header{padding-block:var(--s3);gap:var(--s1)}
+  header nav{gap:var(--s3);width:100%}
+  header nav a{font-size:.8125rem}
+  header .brand{font-size:1rem}
   .lead{margin-bottom:var(--s5)}
+  button,.btn{padding:10px 14px;font-size:.875rem}
+  .row{gap:var(--s2)}
+  #validator,#validator-eta{padding:var(--s4)}
   table{font-size:.875rem}
   td,th{padding:var(--s3) var(--s2)}
+}
+/* Narrow phones: rule rows become code + badge on one line, title underneath. */
+@media (max-width:560px){
+  table,tbody,tr,td{display:block}
+  tr{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s3) 0;border-bottom:1px solid var(--line-soft)}
+  td{border:0;padding:0}
+  tr:hover td{background:none}
+  td:nth-child(1){order:1}
+  td:nth-child(3){order:2}
+  td:nth-child(2){order:3;flex:1 1 100%;line-height:1.5}
+  td .badge{font-size:.625rem;padding:1px 8px}
 }
